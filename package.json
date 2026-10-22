@@ -1,0 +1,28 @@
+{
+  "name": "coopaanp-coffee-traceability-platform",
+  "version": "1.0.0",
+  "description": "Plataforma de Trazabilidad Inteligente, Inmersiva 3D y Credenciales ESG para la Cooperativa COOPAANP (APEC CTI 207 2023A / GS1 Perú)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test:security": "python security/test_security_suite.py",
+    "test:iot": "python iot/telemetry_handler.py",
+    "test": "npm run test:security && npm run test:iot"
+  },
+  "keywords": [
+    "coffee-traceability",
+    "apec-project",
+    "gs1",
+    "epcis",
+    "digital-link",
+    "webxr",
+    "threejs",
+    "iot",
+    "esg",
+    "eudr",
+    "cybersecurity"
+  ],
+  "author": "COOPAANP & GS1 Perú Team",
+  "license": "Apache-2.0"
+}

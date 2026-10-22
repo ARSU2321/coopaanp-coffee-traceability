@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COOPAANP | Plataforma Inmersiva de Trazabilidad 3D & ESG (APEC CTI 207 2023A)</title>
+  <style>
+    :root {
+      --bg-dark: #0a0f0d;
+      --bg-card: rgba(18, 26, 22, 0.88);
+      --bg-card-border: rgba(46, 125, 89, 0.35);
+      --accent-green: #2e7d59;
+      --accent-gold: #d4a373;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    /* 3D Canvas Viewport */
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* HUD Header */
+    header {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .brand-glass {
+      pointer-events: auto;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--bg-card-border);
+      border-radius: 14px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #15803d, #d4a373);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+    }
+
+    .brand-info h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+    .brand-info p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge-pill {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    /* Right Controls */
+    .controls-glass {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-action {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--bg-card-border);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-action:hover {
+      background: rgba(46, 125, 89, 0.4);
+      border-color: var(--accent-emerald);
+      transform: translateY(-1px);
+    }
+    .btn-action.active {
+      background: var(--accent-green);
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Left Navigation Sidebar */
+    .sidebar {
+      position: absolute;
+      top: 90px;
+      left: 20px;
+      width: 250px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--bg-card-border);
+      border-radius: 16px;
+      padding: 14px;
+      z-index: 10;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      padding-left: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.1);
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(46, 125, 89, 0.6), rgba(16, 185, 129, 0.2));
+      border-color: var(--accent-emerald);
+      font-weight: 600;
+    }
+    .nav-icon { font-size: 16px; }
+
+    /* Floating Detail Card (Right Side) */
+    .detail-card {
+      position: absolute;
+      top: 90px;
+      right: 20px;
+      width: 380px;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--bg-card-border);
+      border-radius: 16px;
+      padding: 20px;
+      z-index: 10;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .detail-card::-webkit-scrollbar { width: 5px; }
+    .detail-card::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 10px;
+    }
+    .card-header h2 { font-size: 16px; font-weight: 700; color: #fff; }
+    .card-header span { font-size: 11px; color: var(--accent-gold); font-weight: 600; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .stat-value { font-size: 16px; font-weight: 700; color: #fff; }
+    .stat-unit { font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: 2px; }
+
+    /* Interactive 3D Beacon Tooltip */
+    .beacon-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-emerald);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    /* Radar Chart Canvas */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      margin: 12px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Timeline Stepper (EPCIS 2.0) */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .timeline-event {
+      display: flex;
+      gap: 12px;
+      position: relative;
+    }
+    .timeline-event:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 24px;
+      left: 11px;
+      bottom: -12px;
+      width: 2px;
+      background: rgba(46, 125, 89, 0.4);
+    }
+    .timeline-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      border: 2px solid var(--accent-emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    .timeline-body {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 8px 12px;
+      flex-grow: 1;
+    }
+    .timeline-title { font-size: 12px; font-weight: 700; color: #fff; }
+    .timeline-meta { font-size: 10px; color: var(--accent-gold); margin-top: 2px; }
+    .timeline-hash { font-family: monospace; font-size: 9px; color: var(--accent-cyan); word-break: break-all; margin-top: 4px; }
+
+    /* QR Code Display */
+    .qr-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      color: #000;
+      text-align: center;
+    }
+    .qr-card svg { width: 140px; height: 140px; }
+    .qr-card p { font-size: 10px; font-family: monospace; color: #333; margin-top: 6px; }
+
+    /* Language Switcher */
+    .lang-switcher {
+      display: flex;
+      background: rgba(0,0,0,0.3);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent-green);
+      color: white;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL / Canvas Container -->
+  <div id="canvas-container">
+    <canvas id="paramo-canvas"></canvas>
+  </div>
+
+  <!-- Top Header Navigation -->
+  <header>
+    <div class="brand-glass">
+      <div class="brand-logo">☕</div>
+      <div class="brand-info">
+        <h1 id="txt-title">COOPAANP | Visor Inmersivo 3D</h1>
+        <p id="txt-subtitle">Pacaipampa & Shilcaya • 85 ha Orgánicas • Sierra Piurana</p>
+      </div>
+      <span class="badge-pill" id="badge-altitude">2,150 m.s.n.m.</span>
+      <span class="badge-pill" style="border-color:#38bdf8; color:#38bdf8; background:rgba(56,189,248,0.15);" id="txt-eudr-badge">EUDR Cero Deforestación</span>
+    </div>
+
+    <div class="controls-glass">
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLanguage('es')">ES</button>
+        <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" onclick="setLanguage('ja')">日本語</button>
+      </div>
+
+      <button class="btn-action" id="btn-weather" onclick="toggleWeather()">
+        <span>⛅</span> <span id="txt-weather-btn">Clima: Despejado</span>
+      </button>
+
+      <button class="btn-action active" id="btn-xr" onclick="toggleWebXR()">
+        <span>🥽</span> <span id="txt-xr-btn">Modo Inmersivo (WebXR)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Navigation Bar -->
+  <nav class="sidebar">
+    <div class="sidebar-title" id="txt-nav-title">Módulos de Trazabilidad</div>
+    <div class="nav-item active" onclick="switchView('overview')" id="nav-overview">
+      <span class="nav-icon">🏔️</span> <span id="txt-nav-overview">Páramo & Terroir 3D</span>
+    </div>
+    <div class="nav-item" onclick="switchView('cupping')" id="nav-cupping">
+      <span class="nav-icon">🏆</span> <span id="txt-nav-cupping">Cata SCA & IA Scoring</span>
+    </div>
+    <div class="nav-item" onclick="switchView('iot')" id="nav-iot">
+      <span class="nav-icon">📡</span> <span id="txt-nav-iot">Telemetría IoT en Vivo</span>
+    </div>
+    <div class="nav-item" onclick="switchView('esg')" id="nav-esg">
+      <span class="nav-icon">🌿</span> <span id="txt-nav-esg">Credenciales ESG & EUDR</span>
+    </div>
+    <div class="nav-item" onclick="switchView('gs1')" id="nav-gs1">
+      <span class="nav-icon">🔗</span> <span id="txt-nav-gs1">GS1 2D Digital Link</span>
+    </div>
+    <div class="nav-item" onclick="switchView('fintech')" id="nav-fintech">
+      <span class="nav-icon">💰</span> <span id="txt-nav-fintech">Liquidación Justa (+15%)</span>
+    </div>
+  </nav>
+
+  <!-- Right Floating Detail Panel -->
+  <aside class="detail-card" id="detail-panel">
+    <!-- El contenido se inyecta dinámicamente según el módulo seleccionado -->
+  </aside>
+
+  <!-- Bottom Interactive Helper Hint -->
+  <div class="beacon-hint">
+    <div class="dot-pulse"></div>
+    <span id="txt-hint">Haz clic y arrastra para rotar el páramo andino 3D. Selecciona balizas flotantes para inspección.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DICCIONARIO MULTILINGÜE (ESPAÑOL / ENGLISH / 日本語)
+    // =========================================================================
+    const I18N = {
+      es: {
+        title: "COOPAANP | Visor Inmersivo 3D",
+        subtitle: "Pacaipampa & Shilcaya • 85 ha Orgánicas • Sierra Piurana",
+        navTitle: "Módulos de Trazabilidad",
+        navOverview: "Páramo & Terroir 3D",
+        navCupping: "Cata SCA & IA Scoring",
+        navIot: "Telemetría IoT en Vivo",
+        navEsg: "Credenciales ESG & EUDR",
+        navGs1: "GS1 2D Digital Link",
+        navFintech: "Liquidación Justa (+15%)",
+        weatherBtn: "Clima: Niebla de Páramo",
+        xrBtn: "Modo Inmersivo (WebXR)",
+        hint: "Haz clic y arrastra para rotar el páramo andino 3D. Selecciona balizas para telemetría.",
+        eudrBadge: "EUDR Cero Deforestación",
+      },
+      en: {
+        title: "COOPAANP | 3D Immersive Viewer",
+        subtitle: "Pacaipampa & Shilcaya • 85 ha Organic • Piura Highlands, Peru",
+        navTitle: "Traceability Modules",
+        navOverview: "Páramo & 3D Terroir",
+        navCupping: "SCA Cupping & ML Scoring",
+        navIot: "Live IoT Telemetry",
+        navEsg: "ESG & EUDR Credentials",
+        navGs1: "GS1 2D Digital Link",
+        navFintech: "Fair Settlement (+15%)",
+        weatherBtn: "Weather: Páramo Mist",
+        xrBtn: "Immersive Mode (WebXR)",
+        hint: "Click and drag to rotate the 3D Andean páramo. Select beacons for live telemetry.",
+        eudrBadge: "EUDR Zero Deforestation",
+      },
+      ja: {
+        title: "COOPAANP | 3D没入型トレーサビリティ",
+        subtitle: "パカイパンパ & シルカヤ • 有機85ha • ペルー・ピウラ高地",
+        navTitle: "トレーサビリティ機能",
+        navOverview: "3Dパラモ生態系テロワール",
+        navCupping: "SCAカッピング & AIスコア",
+        navIot: "リアルタイムIoTテレメトリ",
+        navEsg: "ESG資格 & EU森林保護規制",
+        navGs1: "GS1 2D デジタルリンク",
+        navFintech: "生産者への直接還元(+15%)",
+        weatherBtn: "天候: パラモ霧",
+        xrBtn: "WebXR 3Dモード",
+        hint: "クリックしてドラッグし、3Dパラモ山岳地帯を回転・ズームできます。",
+        eudrBadge: "EU森林破壊ゼロ認証",
+      }
+    };
+
+    let currentLang = 'es';
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.toLowerCase().includes(lang) || (lang==='ja' && btn.textContent==='日本語'));
+      });
+      const t = I18N[lang];
+      document.getElementById('txt-title').textContent = t.title;
+      document.getElementById('txt-subtitle').textContent = t.subtitle;
+      document.getElementById('txt-nav-title').textContent = t.navTitle;
+      document.getElementById('txt-nav-overview').textContent = t.navOverview;
+      document.getElementById('txt-nav-cupping').textContent = t.navCupping;
+      document.getElementById('txt-nav-iot').textContent = t.navIot;
+      document.getElementById('txt-nav-esg').textContent = t.navEsg;
+      document.getElementById('txt-nav-gs1').textContent = t.navGs1;
+      document.getElementById('txt-nav-fintech').textContent = t.navFintech;
+      document.getElementById('txt-weather-btn').textContent = t.weatherBtn;
+      document.getElementById('txt-xr-btn').textContent = t.xrBtn;
+      document.getElementById('txt-hint').textContent = t.hint;
+      document.getElementById('txt-eudr-badge').textContent = t.eudrBadge;
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 2. MOTOR GRÁFICO 3D (CANVAS / PROCEDURAL ANDEAN PÁRAMO & DIGITAL TWIN)
+    // =========================================================================
+    const canvas = document.getElementById('paramo-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Estado de la cámara 3D
+    let rotX = 0.55;
+    let rotY = -0.45;
+    let zoom = 1.0;
+    let isDragging = false;
+    let lastMouseX = 0, lastMouseY = 0;
+    let weatherMode = 'mist'; // 'mist' o 'clear'
+    let timeTick = 0;
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => isDragging = false);
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      rotY += dx * 0.005;
+      rotX += dy * 0.005;
+      rotX = Math.max(0.1, Math.min(Math.PI / 2 - 0.05, rotX));
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      zoom *= e.deltaY > 0 ? 0.95 : 1.05;
+      zoom = Math.max(0.5, Math.min(2.5, zoom));
+      e.preventDefault();
+    }, { passive: false });
+
+    // Balizas 3D interactivas
+    const BEACONS = [
+      { id: 'iot', x: -80, y: 35, z: -60, label: 'Estación Páramo (2,250m)', color: '#38bdf8', icon: '📡' },
+      { id: 'wet_mill', x: 40, y: -20, z: 20, label: 'Beneficio & Fermentación #4', color: '#10b981', icon: '🧪' },
+      { id: 'drying', x: 80, y: -15, z: 80, label: 'Secado Solar (Camas)', color: '#d4a373', icon: '☀️' },
+      { id: 'plot', x: -30, y: 15, z: 10, label: 'Parcela Juan Huamán (GLN)', color: '#a855f7', icon: '🌱' }
+    ];
+
+    // Proyección 3D a 2D (Iso-perspective)
+    function project3D(x, y, z) {
+      // Rotación Y
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+
+      // Rotación X
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + y * sinX;
+
+      const scale = (350 / (z2 + 500)) * zoom;
+      return {
+        x: width / 2 + x1 * scale,
+        y: height / 2 - y2 * scale,
+        scale: scale,
+        zDepth: z2
+      };
+    }
+
+    // Render loop de la escena 3D
+    function render3D() {
+      timeTick += 0.02;
+      ctx.clearRect(0, 0, width, height);
+
+      // Fondo degradado de alta montaña / páramo
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      if (weatherMode === 'mist') {
+        bgGrad.addColorStop(0, '#0c1b18');
+        bgGrad.addColorStop(0.5, '#122320');
+        bgGrad.addColorStop(1, '#070f0d');
+      } else {
+        bgGrad.addColorStop(0, '#0f2b38');
+        bgGrad.addColorStop(0.5, '#18382d');
+        bgGrad.addColorStop(1, '#0a1713');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Generar malla topográfica del páramo andino (Malla de elevación 24x24)
+      const gridSize = 20;
+      const step = 20;
+      const half = (gridSize * step) / 2;
+
+      for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
+          const gx = (i * step) - half;
+          const gz = (j * step) - half;
+
+          // Función de elevación montañosa altoandina
+          const dist = Math.sqrt(gx * gx + gz * gz);
+          const gy = Math.sin(gx * 0.015) * 40 + Math.cos(gz * 0.018) * 35 - (dist * 0.15);
+
+          const p1 = project3D(gx, gy, gz);
+          const p2 = project3D(gx + step, gy, gz);
+          const p3 = project3D(gx, gy, gz + step);
+
+          if (p1.zDepth > -400) {
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = 'rgba(46, 125, 89, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.stroke();
+
+            // Dibujar cafetales y vegetación de sombra en nodos selectos
+            if ((i + j) % 3 === 0 && gy > -10) {
+              const plantP = project3D(gx + step*0.5, gy + 4, gz + step*0.5);
+              ctx.beginPath();
+              ctx.arc(plantP.x, plantP.y, Math.max(1.5, 3 * plantP.scale), 0, Math.PI * 2);
+              ctx.fillStyle = (i % 2 === 0) ? '#22c55e' : '#15803d';
+              ctx.fill();
+
+              // Granos de café maduros (cereza roja)
+              if (Math.sin(i * 9 + j) > 0.4) {
+                ctx.beginPath();
+                ctx.arc(plantP.x + 2, plantP.y - 2, Math.max(1, 1.8 * plantP.scale), 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+              }
+            }
+          }
+        }
+      }
+
+      // Dibujar polígono EUDR de la parcela certificada (85 ha)
+      const polyPts = [
+        project3D(-120, 25, -60),
+        project3D(10, 30, -90),
+        project3D(70, -10, 20),
+        project3D(-20, 0, 70)
+      ];
+      ctx.beginPath();
+      ctx.moveTo(polyPts[0].x, polyPts[0].y);
+      for (let k = 1; k < polyPts.length; k++) ctx.lineTo(polyPts[k].x, polyPts[k].y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+      ctx.fill();
+      ctx.strokeStyle = '#10b981';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Dibujar balizas flotantes 3D
+      BEACONS.forEach(b => {
+        const floatY = b.y + Math.sin(timeTick * 2 + b.x) * 4;
+        const p = project3D(b.x, floatY, b.z);
+        const baseP = project3D(b.x, b.y - 10, b.z);
+
+        // Línea vertical holográfica
+        ctx.beginPath();
+        ctx.moveTo(baseP.x, baseP.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Anillo de pulso
+        ctx.beginPath();
+        const pulseR = Math.max(6, 14 * p.scale + Math.sin(timeTick * 4) * 3);
+        ctx.arc(p.x, p.y, pulseR, 0, Math.PI * 2);
+        ctx.strokeStyle = b.color;
+        ctx.stroke();
+
+        // Nodo circular central
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(4, 9 * p.scale), 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+
+        // Etiqueta flotante
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${b.icon} ${b.label}`, p.x, p.y - 16);
+      });
+
+      // Efecto niebla de páramo
+      if (weatherMode === 'mist') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+        for (let m = 0; m < 5; m++) {
+          const mistX = (Math.sin(timeTick * 0.3 + m) * width * 0.5) + width * 0.5;
+          const mistY = (Math.cos(timeTick * 0.2 + m) * height * 0.3) + height * 0.5;
+          ctx.beginPath();
+          ctx.ellipse(mistX, mistY, 300, 70, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(render3D);
+    }
+    requestAnimationFrame(render3D);
+
+    function toggleWeather() {
+      weatherMode = weatherMode === 'mist' ? 'clear' : 'mist';
+      const label = weatherMode === 'mist' ? 'Clima: Niebla de Páramo' : 'Clima: Despejado';
+      document.getElementById('txt-weather-btn').textContent = label;
+    }
+
+    function toggleWebXR() {
+      const btn = document.getElementById('btn-xr');
+      btn.classList.toggle('active');
+      if (btn.classList.contains('active')) {
+        rotX = 0.35;
+        zoom = 1.35;
+        alert("Modo Inmersivo WebXR activado: Vista espacial inmersiva del páramo de Pacaipampa.");
+      } else {
+        zoom = 1.0;
+      }
+    }
+
+    // =========================================================================
+    // 3. ENRUTADOR DE MÓDULOS Y VISTAS DE DETALLE
+    // =========================================================================
+    let currentView = 'overview';
+
+    function switchView(viewId) {
+      currentView = viewId;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const activeNav = document.getElementById(`nav-${viewId}`);
+      if (activeNav) activeNav.classList.add('active');
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const panel = document.getElementById('detail-panel');
+
+      if (currentView === 'overview') {
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Terroir Pacaipampa & Shilcaya</h2>
+              <span>GLN: 7751234500018 • Microcuenca Altoandina</span>
+            </div>
+            <span class="badge-pill">SCA 87.5 pts</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Área Certificada</div>
+              <div class="stat-value">85.0<span class="stat-unit">ha</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Familias Socias</div>
+              <div class="stat-value">75<span class="stat-unit">productores</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Altitud Promedio</div>
+              <div class="stat-value">2,150<span class="stat-unit">msnm</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Variedad Predominante</div>
+              <div class="stat-value" style="font-size:13px; color:#d4a373;">Geisha & Bourbon</div>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); line-height:1.5;">
+            El café de COOPAANP crece bajo dosel de sombra de especies nativas de páramo (Romerillo y Aliso), beneficiándose de maduración lenta por oscilación térmica andina (8°C noche / 24°C mediodía).
+          </p>
+          <div style="margin-top:14px; padding:10px; border-radius:10px; background:rgba(46,125,89,0.2); border:1px solid rgba(46,125,89,0.4);">
+            <div style="font-size:11px; font-weight:700; color:#4ade80;">Relevo Generacional Activo:</div>
+            <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">15 jóvenes rurales certificados como Agrónomos Digitales operan los nodos IoT y el registro EPCIS 2.0.</div>
+          </div>
+        `;
+      } else if (currentView === 'cupping') {
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Perfil de Cata SCA & IA ML</h2>
+              <span>Lote: LOT-2026-PAC-SHIL-088</span>
+            </div>
+            <span class="badge-pill" style="background:rgba(212,163,115,0.2); border-color:#d4a373; color:#d4a373;">Score: 87.50</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="radar-canvas" width="240" height="220"></canvas>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Fragancia / Aroma</div>
+              <div class="stat-value">8.75<span class="stat-unit">/10</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Acidez Málica</div>
+              <div class="stat-value">8.85<span class="stat-unit">/10</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Dulzor Residual</div>
+              <div class="stat-value">9.00<span class="stat-unit">/10</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Predicción Gradient Boosting</div>
+              <div class="stat-value" style="color:#38bdf8;">87.42<span class="stat-unit">pts</span></div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); background:rgba(0,0,0,0.3); padding:8px 10px; border-radius:8px;">
+            <strong>Notas de Cata Oficiales:</strong> Jazmín de altura, flor de café, miel de abeja de páramo, lima dulce, cuerpo sedoso y posgusto prolongado a panela orgánica.
+          </div>
+        `;
+        setTimeout(drawRadarChart, 30);
+      } else if (currentView === 'iot') {
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Telemetría IoT en Tiempo Real</h2>
+              <span>Gateway LoRaWAN Shilcaya-02</span>
+            </div>
+            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">mTLS Cifrado</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Temp. Fermentación</div>
+              <div class="stat-value">21.4<span class="stat-unit">°C</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Acidez / pH Actual</div>
+              <div class="stat-value" style="color:#10b981;">4.15<span class="stat-unit">pH</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Humedad Secado</div>
+              <div class="stat-value">11.2<span class="stat-unit">%</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Radiación Solar PAR</div>
+              <div class="stat-value">840<span class="stat-unit">W/m²</span></div>
+            </div>
+          </div>
+          <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px; margin-top:8px;">
+            <div style="font-size:11px; font-weight:700; color:#fff; margin-bottom:6px;">Curva Cinética de Descenso de pH (36h):</div>
+            <div style="height:70px; display:flex; align-items:flex-end; gap:6px; padding:0 4px;">
+              <div style="height:90%; flex:1; background:#38bdf8; border-radius:3px;" title="0h: pH 6.1"></div>
+              <div style="height:80%; flex:1; background:#38bdf8; border-radius:3px;" title="6h: pH 5.6"></div>
+              <div style="height:70%; flex:1; background:#38bdf8; border-radius:3px;" title="12h: pH 5.1"></div>
+              <div style="height:60%; flex:1; background:#38bdf8; border-radius:3px;" title="18h: pH 4.7"></div>
+              <div style="height:52%; flex:1; background:#38bdf8; border-radius:3px;" title="24h: pH 4.4"></div>
+              <div style="height:46%; flex:1; background:#10b981; border-radius:3px;" title="30h: pH 4.25"></div>
+              <div style="height:42%; flex:1; background:#10b981; border-radius:3px;" title="36h: pH 4.15 (Óptimo)"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-muted); margin-top:4px;">
+              <span>Inicio (pH 6.1)</span>
+              <span>Punto Óptimo Lavado (pH 4.15)</span>
+            </div>
+          </div>
+          <p style="font-size:10px; font-family:monospace; color:#38bdf8; margin-top:10px; word-break:break-all;">
+            ATECC608A Signature: 7b29a1...ec4f | Nonce: valid (0 drift)
+          </p>
+        `;
+      } else if (currentView === 'esg') {
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Credenciales ESG & Cumplimiento EUDR</h2>
+              <span>Reglamento UE 2023/1115</span>
+            </div>
+            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">Validado</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Deforestación 2020-2026</div>
+              <div class="stat-value" style="color:#10b981;">0.00<span class="stat-unit">%</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Huella Hídrica</div>
+              <div class="stat-value">3.8<span class="stat-unit">L/kg pergamino</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Captura de Carbono</div>
+              <div class="stat-value">12.4<span class="stat-unit">tCO2e/ha/año</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Sello Social SPP</div>
+              <div class="stat-value" style="font-size:13px; color:#d4a373;">100% Familiar</div>
+            </div>
+          </div>
+          <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:10px; font-size:11px;">
+            <p><strong>Polígono Satelital EUDR Georreferenciado:</strong></p>
+            <p style="font-family:monospace; font-size:9px; color:#cbd5e1; margin-top:4px;">
+              POLYGON((-79.7214 -4.9521, -79.7180 -4.9490, -79.7120 -4.9540, -79.7214 -4.9521))
+            </p>
+            <p style="margin-top:6px; color:#4ade80;">Auditoría satelital mensual sin afectación de bosque primario ni franja de páramo.</p>
+          </div>
+        `;
+      } else if (currentView === 'gs1') {
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>GS1 2D Digital Link & EPCIS 2.0</h2>
+              <span>Resolución B2B & B2C</span>
+            </div>
+            <span class="badge-pill">Verificado</span>
+          </div>
+          <div class="qr-card">
+            <!-- SVG QR Code interactivo -->
+            <svg viewBox="0 0 100 100">
+              <rect width="100" height="100" fill="#fff"/>
+              <path d="M10,10 h30 v30 h-30 z M15,15 v20 h20 v-20 z M20,20 h10 v10 h-10 z" fill="#000"/>
+              <path d="M60,10 h30 v30 h-30 z M65,15 v20 h20 v-20 z M70,20 h10 v10 h-10 z" fill="#000"/>
+              <path d="M10,60 h30 v30 h-30 z M15,65 v20 h20 v-20 z M20,70 h10 v10 h-10 z" fill="#000"/>
+              <rect x="45" y="15" width="8" height="8" fill="#000"/>
+              <rect x="45" y="30" width="8" height="8" fill="#000"/>
+              <rect x="45" y="45" width="8" height="8" fill="#000"/>
+              <rect x="15" y="45" width="8" height="8" fill="#000"/>
+              <rect x="30" y="45" width="8" height="8" fill="#000"/>
+              <rect x="60" y="45" width="12" height="12" fill="#000"/>
+              <rect x="75" y="60" width="12" height="12" fill="#000"/>
+              <rect x="45" y="65" width="8" height="8" fill="#000"/>
+              <rect x="60" y="80" width="20" height="8" fill="#000"/>
+            </svg>
+            <p>https://id.coopaanp.org.pe/01/07751234560100/21/SER-042</p>
+          </div>
+          <div class="timeline">
+            <div class="timeline-event">
+              <div class="timeline-dot">1</div>
+              <div class="timeline-body">
+                <div class="timeline-title">Cosecha Selectiva (23.5°Bx)</div>
+                <div class="timeline-meta">GLN 7751234501015 • Parcela El Páramo</div>
+                <div class="timeline-hash">Hash: 8a4f10...b29c</div>
+              </div>
+            </div>
+            <div class="timeline-event">
+              <div class="timeline-dot">2</div>
+              <div class="timeline-body">
+                <div class="timeline-title">Eco-Beneficio & Fermentación 36h</div>
+                <div class="timeline-meta">GRAI 7751234.FERM.004 • pH 4.15</div>
+                <div class="timeline-hash">Hash: c712e4...09aa</div>
+              </div>
+            </div>
+            <div class="timeline-event">
+              <div class="timeline-dot">3</div>
+              <div class="timeline-body">
+                <div class="timeline-title">Secado Solar & Ensacado 69kg</div>
+                <div class="timeline-meta">SSCC 377512345000000015 • Hamburgo</div>
+                <div class="timeline-hash">Hash: df4146...85f4 (Inmutable)</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentView === 'fintech') {
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Liquidación Justa & Desintermediación</h2>
+              <span>Recuperación de Valor Territorial</span>
+            </div>
+            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">+15% Directo</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Precio Tradicional (Intermediario)</div>
+              <div class="stat-value" style="color:#ef4444;">$180<span class="stat-unit">/qq</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Precio COOPAANP Directo</div>
+              <div class="stat-value" style="color:#10b981;">$212<span class="stat-unit">/qq</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Margen Recuperado</div>
+              <div class="stat-value">+15.2<span class="stat-unit">%</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Destino de la Prima</div>
+              <div class="stat-value" style="font-size:12px; color:#d4a373;">Ahorro & Educación Juvenil</div>
+            </div>
+          </div>
+          <div style="background:rgba(0,0,0,0.3); border-radius:10px; padding:12px; font-size:11px; line-height:1.6;">
+            <p><strong>Impacto Económico en las 75 Familias:</strong></p>
+            <p style="color:var(--text-muted); margin-top:4px;">
+              Al vincular directamente el código 2D GS1 Digital Link con compradores internacionales, se elimina la cadena de 3 intermediarios locales en Piura, transfiriendo S/ 145,000 adicionales anuales al territorio.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    // Dibujo del Radar de Catación SCA en Canvas 2D
+    function drawRadarChart() {
+      const c = document.getElementById('radar-canvas');
+      if (!c) return;
+      const rCtx = c.getContext('2d');
+      const cx = 120, cy = 110, radius = 80;
+      rCtx.clearRect(0, 0, 240, 220);
+
+      const labels = ['Fragancia', 'Sabor', 'Posgusto', 'Acidez', 'Cuerpo', 'Balance', 'Uniformidad', 'Taza Limpia', 'Dulzor', 'General'];
+      const values = [8.75, 8.80, 8.70, 8.85, 8.65, 8.75, 10.0, 10.0, 9.00, 8.75];
+      const count = labels.length;
+
+      // Círculos concéntricos
+      for (let level = 1; level <= 4; level++) {
+        rCtx.beginPath();
+        for (let a = 0; a < count; a++) {
+          const angle = (Math.PI * 2 / count) * a - Math.PI / 2;
+          const r = (radius / 4) * level;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (a === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y);
+        }
+        rCtx.closePath();
+        rCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        rCtx.stroke();
+      }
+
+      // Ejes y Etiquetas
+      rCtx.font = '9px sans-serif';
+      rCtx.fillStyle = '#94a3b8';
+      rCtx.textAlign = 'center';
+      for (let a = 0; a < count; a++) {
+        const angle = (Math.PI * 2 / count) * a - Math.PI / 2;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        rCtx.beginPath();
+        rCtx.moveTo(cx, cy);
+        rCtx.lineTo(x, y);
+        rCtx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        rCtx.stroke();
+
+        const lx = cx + Math.cos(angle) * (radius + 14);
+        const ly = cy + Math.sin(angle) * (radius + 14);
+        rCtx.fillText(labels[a].substring(0, 5), lx, ly + 3);
+      }
+
+      // Polígono de valores de cata
+      rCtx.beginPath();
+      for (let a = 0; a < count; a++) {
+        const angle = (Math.PI * 2 / count) * a - Math.PI / 2;
+        const normalized = (values[a] - 6) / 4; // Mapeo de 6.0-10.0 a 0-1
+        const r = radius * Math.max(0.2, normalized);
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (a === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y);
+      }
+      rCtx.closePath();
+      rCtx.fillStyle = 'rgba(212, 163, 115, 0.35)';
+      rCtx.fill();
+      rCtx.strokeStyle = '#d4a373';
+      rCtx.lineWidth = 2;
+      rCtx.stroke();
+    }
+
+    // Inicializar con la vista overview
+    switchView('overview');
+  </script>
+</body>
+</html>
