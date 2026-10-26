@@ -707,14 +707,25 @@ La consulta usa `jsonb_build_object`, `jsonb_agg` y `ST_AsGeoJSON(fp.polygon_bou
 | RLS con `rls_web_read_producers` | 1 productor y 2 filas en el join |
 | Acceso a columnas sensibles (`encrypted_national_id`) | Permiso denegado al rol web |
 | Aviso sin token en Edge headless | OK (captura 1440×900; mensaje glass y HUD visibles) |
-| Validación visual con token Mapbox real | **Pendiente** (no hay token en el proyecto) |
+| Validación visual con token Mapbox real | OK: 1440×900, WebGL SwiftShader, 2 parcelas, 6 POIs, terreno/sky/hillshade |
+| Peticiones a Mapbox durante la captura | 28/28 HTTP 200/204; sin fallos de red |
+| Popup de parcela | OK: nombre, productor, altitud, áreas y GS1 Digital Link |
+| Popup de POI | OK: ficha, foto y GS1 Digital Link |
+| Payload con 2 parcelas | 1.515 B; 658 B/parcela; p50 1,1 ms |
+| Payload con 75 parcelas | 53.995 B; 663 B/parcela (escenario de 75 socios) |
+| Payload con 500 parcelas | 357.781 B; 659 B/parcela; p50 23,3 ms; máx 24,8 ms |
+| Compresión HTTP | No configurada; los tamaños son sin gzip |
 
 La validación PostGIS se ejecutó en un PostgreSQL 18.4 portátil con PostGIS 3.6.2, en un puerto aislado y con datos demo. No se modificó la instalación de PostgreSQL del usuario ni se usaron credenciales ajenas.
 
+La validación visual se ejecutó en Edge headless a 1440×900 con WebGL por software (SwiftShader) y un token público temporal proporcionado por el usuario. El token no se guardó en el repositorio: se pasó por query string y el perfil temporal se eliminó al finalizar. Se confirmaron el terreno, la capa `sky`, el hillshade, los 6 marcadores, las 2 parcelas y los popups con GS1. A pitch 65 las parcelas quedan cerca del borde inferior por la elevación del terreno; para la inspección detallada se usó un encuadre a pitch 50 y zoom 15,05, manteniendo el motor 3D.
+
+El script SQL aportado usaba `gln` y `polygon_coordinates`, columnas que no existen en el esquema. Se adaptó a `plot_gln` y `polygon_boundary`, y se completaron `producer_id`, altitud, áreas, centroide y certificación. Las dos geometrías resultantes son válidas (`ST_IsValid = true`, SRID 4326). El payload crece de forma lineal (~660 B por parcela): 75 socios ocupan ~54 KB y 500 parcelas ~358 KB. Las filas sintéticas de 75 y 500 se eliminaron al terminar; la base de prueba quedó con las 2 parcelas solicitadas.
+
 ### 15.6. Pendientes para cerrar la migración
 
-1. Configurar un token público de Mapbox y validar visualmente el terreno, la capa sky, los marcadores y los popups en navegador.
-2. Cargar las parcelas reales en `coopaanp_trace.farm_plots` de la base de producción y revisar el rendimiento del payload.
-3. Ejecutar las pruebas E2E de navegador con el token real y guardar capturas para la demostración.
-4. Revisar que el rol de conexión de producción tenga aplicado `database/rls_web_user.sql` (o el propietario, solo para demo).
-5. Versionar el trabajo pendiente una vez validada la capa visual.
+1. Cargar las parcelas reales en `coopaanp_trace.farm_plots` de producción con las credenciales reales; el endpoint y RLS ya están validados en el clúster aislado.
+2. Aplicar `database/rls_web_user.sql` al rol de conexión de producción.
+3. Configurar el token público de Mapbox en `web/index.html` o mediante la URL de despliegue; no versionarlo.
+4. Opcional: duplicar la fuente DEM para un hillshade de resolución completa y mover el overlay de estado fuera de `#map-container` para eliminar los dos warnings no bloqueantes de Mapbox.
+5. Repetir la captura E2E contra el entorno de producción y adjuntarla a la demostración.

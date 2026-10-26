@@ -483,7 +483,7 @@
         source: 'parcelas',
         paint: {
           'fill-color': '#00ff88',
-          'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.42, 0.22]
+          'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.55, 0.34]
         }
       });
 
@@ -493,8 +493,10 @@
         source: 'parcelas',
         paint: {
           'line-color': '#00ff88',
-          'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 3, 1.5],
-          'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0.85],
+          'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 3.6, 2.4],
+          'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0.95]
+        },
+        layout: {
           'line-join': 'round',
           'line-cap': 'round'
         }
