@@ -1,4 +1,4 @@
-# Plataforma de Trazabilidad Inteligente, Inmersiva 3D y Credenciales ESG
+# Plataforma de Trazabilidad Inteligente, WebGIS 3D, LMS, Fintech & Credenciales ESG
 ## Cooperativa Agraria Andes del Norte del Perú (COOPAANP) -- Sierra Piurana
 ### Proyecto Piloto APEC CTI 207 2023A | Metodología GS1 Perú
 
@@ -6,144 +6,155 @@
 [![GS1 Standard](https://img.shields.io/badge/GS1-EPCIS%202.0%20%26%20Digital%20Link-orange.svg)](https://www.gs1pe.org)
 [![Security Standard](https://img.shields.io/badge/Security-OWASP%20ASVS%20v4.0%20Ready-emerald.svg)](security/SECURITY_AND_TESTING_SPEC.md)
 [![EUDR Compliance](https://img.shields.io/badge/EUDR-Zero%20Deforestation%20(Reg.%20UE%202023%2F1115)-success.svg)](database/schema.sql)
-[![Security Tests](https://img.shields.io/badge/Security%20Tests-6%2F6%20Passed-brightgreen.svg)](security/test_security_suite.py)
+[![DeepSeek AI](https://img.shields.io/badge/AI%20Chatbot-DeepSeek%20V3%20Ready-purple.svg)](web/js/chatbot.js)
 
 ---
 
-## 📌 1. Visión del Proyecto
+## 📌 1. Visión y Alcance del Proyecto
 
-La transformación digital y comercial de la caficultura altoandina constituye un imperativo estratégico para erradicar las fallas estructurales de mercado que asolan a los pequeños productores de la sierra piurana. En este corredor biológico de alta agrobiodiversidad, las familias caficultoras enfrentan una intermediación forzosa que absorbe sus márgenes de ganancia y degrada la visibilidad del origen de sus cafés de especialidad.
-
-Esta solución integra:
-- **Cobertura Territorial:** **85 hectáreas certificadas orgánicamente** en los distritos de **Pacaipampa (Ayabaca)** y el sector **Shilcaya (Huancabamba)**, departamento de Piura, Perú.
-- **Beneficiarios:** **75 familias socias caficultoras**, posicionando a los jóvenes rurales como dinamizadores del relevo generacional (*Agrónomos Digitales*).
-- **Recuperación de Valor:** Rescate del **15% del margen económico** retenido históricamente por acopiadores intermediarios mediante venta directa y verificable a compradores de Europa y Asia.
-- **Tecnologías 4.0:** Algoritmos de optimización mediante gradiente (*Gradient Boosting*), nodos sensoriales IoT con chip criptográfico de hardware, motor inmersivo WebXR (VR/AR) y GS1 2D Digital Link.
-
----
-
-## 🚀 2. Arquitectura del Sistema
-
-```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        CAPA DE EXPERIENCIA E INTERACCIÓN                               │
-│  ┌───────────────────────┐  ┌──────────────────────┐  ┌───────────────────────────────┐ │
-│  │ App Móvil Agrónomos   │  │ Portal Web B2B / ERP │  │ Visor Inmersivo WebXR (VR/AR) │ │
-│  │ Jóvenes (Offline PWA) │  │ Cooperativa COOPAANP │  │ Tostadores Europa / Asia      │ │
-│  └───────────┬───────────┘  └──────────┬───────────┘  └───────────────┬───────────────┘ │
-└──────────────┼─────────────────────────┼──────────────────────────────┼─────────────────┘
-               │                         │                              │
-               ▼                         ▼                              ▼
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        API GATEWAY SEGURO & ZERO TRUST PROXY                           │
-│  - Terminación TLS 1.3 | WAF OWASP ModSecurity | Rate Limiter (Token Bucket)           │
-│  - OAuth 2.0 / OpenID Connect (JWT RS256) | mTLS para Gateways IoT                     │
-└────────────────────────────────────────┬───────────────────────────────────────────────┘
-                                         │
-┌────────────────────────────────────────┴───────────────────────────────────────────────┐
-│                           CAPA DE MICROSERVICIOS DE NEGOCIO                            │
-│  ┌────────────────────────┐ ┌─────────────────────────┐ ┌────────────────────────────┐ │
-│  │ Ingestión Telemetría   │ │ Núcleo EPCIS 2.0 &      │ │ Motor Analítico IA         │ │
-│  │ IoT (MQTT/mTLS Bridge) │ │ GS1 Digital Link Server │ │ (Gradient Boosting Modelo) │ │
-│  └───────────┬────────────┘ └───────────┬─────────────┘ └─────────────┬──────────────┘ │
-│  ┌───────────┴────────────┐ ┌───────────┴─────────────┐ ┌─────────────┴──────────────┐ │
-│  │ Módulo Fintech &       │ │ Validador ESG &         │ │ Módulo Inmersivo 3D        │ │
-│  │ Liquidación Justa +15% │ │ Compliance EUDR Polygons│ │ (Digital Twin de Páramo)   │ │
-│  └────────────────────────┘ └─────────────────────────┘ └────────────────────────────┘ │
-└────────────────────────────────────────┬───────────────────────────────────────────────┘
-                                         │
-┌────────────────────────────────────────┴───────────────────────────────────────────────┐
-│                               CAPA DE PERSISTENCIA SEGURA                              │
-│  ┌─────────────────────────────────────┐  ┌──────────────────────────────────────────┐ │
-│  │ PostgreSQL 15+ & PostGIS            │  │ TimescaleDB (Hypertable)                 │ │
-│  │ - Cifrado AES-256 (pgcrypto)        │  │ - Series de tiempo IoT (pH, Temp, Hum)   │ │
-│  │ - Row Level Security (RLS)          │  │ - Compresión columnar optimizada         │ │
-│  │ - Hash Chaining SHA-256 Anti-Fraude │  │ - Firma digital por bloque temporal      │ │
-│  └─────────────────────────────────────┘  └──────────────────────────────────────────┘ │
-└────────────────────────────────────────────────────────────────────────────────────────┘
-```
+La plataforma digital de **COOPAANP** integra tecnologías 4.0 para transformar la cadena de valor del café de especialidad de alta montaña en la sierra piurana:
+- **Ecosistema & Terroir:** **85 hectáreas orgánicas** en **Pacaipampa y Shilcaya** (Piura, Perú) entre los **2,150 y 3,120 m.s.n.m.** en la cuenca de recarga del Río Quiroz. Coordenadas reales: `-4.9518° S, -79.7194° W`.
+- **Gemelo Digital 3D (Mapbox GL JS + PostGIS):** Mapa cartográfico real con terreno 3D (`raster-dem`), capa de cielo, hillshade y polígonos de parcelas consultados en vivo desde `coopaanp_trace.farm_plots`. Centro en Pacaipampa, Piura (`-79.7194, -4.9518`) con pitch de 65°.
+- **Puntos de Proceso & Fotografías:** Inspección detallada con galerías fotográficas en alta resolución, protocolos paso a paso e informes técnicos para:
+  1. *Secado Solar (Camas Africanas / Marquesinas)*: Humedad al 11.2%, actividad de agua $a_w = 0.58$, volteos horarios.
+  2. *Beneficio Húmedo & Fermentación Anaeróbica*: Biorreactores sellados inox, curva cinética de descenso de pH a 4.15 en 36h, huella hídrica < 3.2 L/kg.
+  3. *Cosecha Selectiva de Altura*: Recolección manual a 23.5° Brix bajo dosel de Romerillo y Aliso.
+  4. *Estación Meteorológica LoRaWAN*: Nodo solar autónomo a 2,350 msnm con piranómetro PAR y termohigrómetro.
+  5. *Centro de Acopio & Catación Q-Grader*: Protocolo SCA con 87.50 puntos de taza extraordinaria.
+  6. *Vivero Forestal de Páramo*: 15,500 plantones nativos anuales para regeneración y amortiguamiento EUDR.
+- **Mapeo de Parcelas Vecinas & Cultivos Sembrados:** Mapeo satelital y ficha técnica de qué han sembrado los socios vecinos (Café Geisha, Bourbon, Typica, Maíz nativo, Granadilla andina, Aguaymanto y Reserva Comunal de Páramo virgen).
+- **Telemetría Dinámica en Tiempo Real:** Oscilación y sliders de control manual de temperatura, humedad, pH y radiación solar con firmas criptográficas por hardware ATECC608A / HMAC-SHA256.
+- **Sistema LMS de Gestión de Aprendizaje:** Autenticación con usuarios y contraseñas, 3 ejes de capacitación (Comercial, Financiero y Digital), lecciones interactivas, quizzes con auto-calificación y emisión de Certificado Digital de Competencias APEC-COOPAANP.
+- **Módulo Fintech Agro-Cooperativo:** Simulador de financiamiento de cosechas con tasa preferencial del 0.95% mensual (11.4% TEA) vs 3.5% de la banca tradicional, Agro-Score de confianza digital y solicitud inmediata.
+- **Chatbot Inteligente "Apu Páramo AI":** Soporte directo para **DeepSeek API** (DeepSeek-Chat V3 / Reasoner) con botón de configuración de API Key en la interfaz, más un motor de conocimiento agronómico local offline.
+- **Trazabilidad QR GS1 2D Completa:** Código bidimensional estándar GS1 Digital Link, ficha exhaustiva de lote, cadena criptográfica SHA-256 de eventos EPCIS 2.0 y simulador de escaneo en smartphone.
 
 ---
 
-## 📦 3. Estructura del Repositorio
-
-- [`database/schema.sql`](database/schema.sql): Esquema DDL en PostgreSQL con PostGIS, TimescaleDB, Row Level Security (RLS), cifrado de datos sensibles con `pgcrypto` (AES-256) y validación criptográfica anti-manipulación (*Hash Chaining* SHA-256).
-- [`docs/ARQUITECTURA_PLATAFORMA_COOPAANP_APEC.md`](docs/ARQUITECTURA_PLATAFORMA_COOPAANP_APEC.md): Documento maestro de arquitectura y gobernanza bajo el estándar oficial Markdown del Proyecto APEC CTI 207 2023A.
-- [`iot/telemetry_handler.py`](iot/telemetry_handler.py): Microservicio en Python para verificación de firmas HMAC-SHA256, mitigación de ataques de repetición (*Replay Attacks*) y generador de eventos JSON-LD compatibles con **EPCIS 2.0**.
-- [`security/SECURITY_AND_TESTING_SPEC.md`](security/SECURITY_AND_TESTING_SPEC.md): Especificación de seguridad integral, modelo de amenazas **STRIDE** y matriz de mitigación de controles **OWASP Top 10**.
-- [`security/test_security_suite.py`](security/test_security_suite.py): Suite de pruebas automatizadas que validan resistencia a manipulación, inyección de datos fuera de rango y ruptura de hashes.
-- [`web/index.html`](web/index.html): Plataforma inmersiva 3D WebXR del páramo andino con simulación de terroir, cata SCA con radar chart, telemetría IoT y resolución GS1 2D Digital Link.
-- [`server.js`](server.js): Servidor seguro en Node.js con cabeceras de endurecimiento (*Content-Security-Policy, X-Frame-Options, HSTS*) y prevención de *Path Traversal*.
-
----
-
-## 🛠️ 4. Guía de Inicio Rápido (Quick Start)
+## 🛠️ 2. Guía de Ejecución Rápida
 
 ### Prerrequisitos
-- **Node.js** v18+ (probado en v26.2.0)
-- **Python** 3.10+ (probado en 3.11.6)
-- **Git** v2.30+
+- **Node.js** v18+ (instalado en el sistema)
+- Navegador web moderno (Chrome, Edge, Firefox, Safari)
 
-### Paso 1: Ejecutar la Suite de Pruebas de Seguridad
-Verifica que todos los controles de ciberseguridad, firmas HMAC y cadenas inmutables estén operativos:
+### Iniciar el Servidor Web
+En la carpeta raíz del proyecto, ejecuta:
 ```bash
-npm run test:security
-```
-*Salida esperada:*
-```text
-Ran 6 tests in 0.002s
-OK
-```
-
-### Paso 2: Iniciar la Plataforma Inmersiva 3D
-Inicia el servidor web seguro local:
-```bash
+npm install
 npm start
 ```
+O directamente con Node.js:
+```bash
+node server.js
+```
+
 Abre tu navegador en:
 👉 **[http://localhost:3000](http://localhost:3000)**
 
+### Configurar Mapbox y PostgreSQL/PostGIS
+
+1. **Token público de Mapbox** (empieza por `pk.`, nunca uses un token `sk.`):
+   - Genera uno en [account.mapbox.com/access-tokens](https://account.mapbox.com/access-tokens/).
+   - Edita `web/index.html` y completa:
+     ```html
+     <meta name="mapbox-access-token" content="pk.eyJ1...">
+     ```
+   - Alternativa local: abre `http://localhost:3000/?mapbox_token=pk.eyJ1...`.
+   - Sin token, el mapa muestra un aviso glassmorphism explicativo en lugar de fallar.
+
+2. **Crear la base y cargar el esquema** (PostgreSQL 15+ con PostGIS):
+   ```bash
+   createdb -U postgres coopaanp
+   psql -U postgres -d coopaanp -f database/schema.sql
+   ```
+   El esquema instala PostGIS, `pgcrypto` y `uuid-ossp`. Si tu instalación no incluye PostGIS, instala el bundle oficial para tu versión de PostgreSQL antes de cargarlo.
+
+3. **(Opcional) Datos de demostración** para probar el mapa sin esperar la carga real:
+   ```bash
+   psql -U postgres -d coopaanp -f database/seed_demo.sql
+   ```
+   Inserta una organización, un productor y dos parcelas georreferenciadas alrededor de Pacaipampa. Es idempotente y está pensado solo para desarrollo.
+
+4. **Crear el rol web y aplicar RLS** (recomendado para producción):
+   ```sql
+   CREATE ROLE coopaanp_web LOGIN PASSWORD 'CAMBIA_ESTA_CLAVE';
+   ```
+   ```bash
+   psql -U postgres -d coopaanp -f database/rls_web_user.sql
+   ```
+   El script concede solo las columnas que necesita el endpoint y crea políticas de lectura para `producers` y `farm_plots`. Esto es importante: `producers` tiene RLS activo y, sin una política de `SELECT`, el `INNER JOIN` del endpoint devuelve **0 parcelas**.
+
+5. **Conectar el servidor** con el rol web:
+   ```powershell
+   $env:DATABASE_URL = "postgresql://coopaanp_web:CAMBIA_ESTA_CLAVE@localhost:5432/coopaanp"
+   $env:PGSSL = "true"   # solo si el proveedor exige TLS
+   npm start
+   ```
+   Para una prueba rápida puedes usar el propietario (`postgres`), que omite RLS por diseño; no lo uses en producción.
+
+6. **Verificar el endpoint**:
+   ```powershell
+   curl.exe -i http://localhost:3000/api/parcelas-geojson
+   ```
+   Debe responder `200 application/geo+json` con una `FeatureCollection`. El endpoint construye el GeoJSON íntegramente en PostgreSQL con `jsonb_build_object`, `jsonb_agg` y `ST_AsGeoJSON(polygon_boundary)`. Si aún no hay filas en `farm_plots`, responde con `features: []` y la UI muestra un aviso.
+
 ---
 
-## 🌐 5. Cómo Subir este Proyecto a GitHub
+## 🔑 3. Credenciales Pre-configuradas para el LMS
 
-Sigue estos sencillos pasos en tu terminal para publicar el repositorio en tu cuenta de GitHub:
+El sistema LMS cuenta con cuentas demostrativas para probar los diferentes perfiles:
 
-### 1. Crear un nuevo repositorio en GitHub
-1. Ingresa a [github.com/new](https://github.com/new).
-2. Asigna un nombre al repositorio, por ejemplo: `coopaanp-coffee-traceability`.
-3. Selecciona **Public** o **Private**.
-4. **No** inicialices con README, .gitignore ni licencia (ya están creados y configurados en este proyecto).
-5. Haz clic en **Create repository**.
+| Perfil | Usuario / Correo | Contraseña | Rol en la Cooperativa |
+| :--- | :--- | :--- | :--- |
+| **Don Juan Huamán** | `juan.huaman@coopaanp.org` | `agro2026` | Productor Socio • Parcela El Mirador |
+| **Carmen Jiménez** | `carmen.agronomo@coopaanp.org` | `tecnico2026` | Joven Agrónoma Digital • Sector Shilcaya |
+| **Dirección Técnica** | `admin@coopaanp.org` | `admin2026` | Administrador de Capacitación Agraria |
 
-### 2. Vincular el repositorio local y subir los cambios
-Ejecuta los siguientes comandos en la raíz del proyecto (`ProyectoCafe`):
+---
 
-```bash
-# 1. Asegurar que la rama principal se llame 'main'
-git branch -M main
+## 🤖 4. Configuración del Chatbot DeepSeek
 
-# 2. Agregar tu repositorio remoto de GitHub (reemplaza TU_USUARIO y TU_REPOSITORIO)
-git remote add origin https://github.com/TU_USUARIO/coopaanp-coffee-traceability.git
+1. En la barra superior o en la cabecera del chat, haz clic en el botón de la llave **🔑 DeepSeek API**.
+2. Pega tu API Key de DeepSeek (`sk-...`) y haz clic en **Guardar y Activar DeepSeek**.
+3. El chatbot se conectará directamente a los modelos avanzados de DeepSeek para razonar sobre los lotes de café, curvas de secado, financiamiento y cursos.
+4. Si no cuentas con una API Key, el chatbot funciona automáticamente con su **motor experto local** pre-cargado con todo el conocimiento territorial de COOPAANP.
 
-# 3. Subir el código a GitHub
-git push -u origin main
+---
+
+## 📂 5. Estructura de Módulos Creados
+
+```
+coopaanp-coffee-traceability/
+├── database/
+│   ├── schema.sql                  # DDL PostgreSQL, PostGIS, pgcrypto, RLS
+│   ├── seed_demo.sql               # Datos demo: 1 productor + 2 parcelas Pacaipampa
+│   └── rls_web_user.sql            # Rol coopaanp_web, grants mínimos y políticas RLS
+├── docs/
+│   └── ARQUITECTURA_PLATAFORMA_COOPAANP_APEC.md
+├── iot/
+│   └── telemetry_handler.py        # Validador de telemetría IoT y firmas HMAC
+├── security/
+│   ├── SECURITY_AND_TESTING_SPEC.md
+│   └── test_security_suite.py      # Pruebas de seguridad automatizadas
+├── web/
+│   ├── css/
+│   │   └── styles.css              # Glassmorphism, modales, responsive UI
+│   ├── js/
+│   │   ├── mapa-3d.js              # Gemelo digital Mapbox GL JS + PostGIS + POIs
+│   │   ├── dem-3d.js               # [Obsoleto] Motor Canvas 2D, ya no se carga
+│   │   ├── points-of-interest.js   # POIs (Secado, Fermentación, etc.) y Reportes
+│   │   ├── parcels.js              # Parcelas vecinas y cultivos sembrados
+│   │   ├── telemetry.js            # Telemetría IoT reactiva y oscilación
+│   │   ├── lms.js                  # LMS con usuarios, cursos, quizzes y certificados
+│   │   ├── fintech.js              # Simulador de microcréditos y Agro-Score
+│   │   ├── chatbot.js              # Apu Páramo AI (DeepSeek + Motor local)
+│   │   ├── traceability.js         # GS1 2D Digital Link & Dossier de lote
+│   │   └── photos.js               # Galería fotográfica e infografías HD
+│   └── index.html                  # Dashboard SPA integrado
+├── package.json
+├── server.js                       # Servidor HTTP seguro + proxy DeepSeek + API PostGIS
+└── README.md
 ```
 
-*(Si utilizas autenticación por SSH, el comando remoto es: `git remote add origin git@github.com:TU_USUARIO/coopaanp-coffee-traceability.git`)*
-
 ---
-
-## 🔒 6. Cumplimiento de Estándares Internacionales
-
-1. **APEC CTI 207 2023A:** Adopción del marco de gobernanza digital para trazabilidad transfronteriza y credenciales ESG en micro y pequeñas empresas agroindustriales (MSMEs).
-2. **GS1 Global Standards:**
-   - **GLN (Global Location Number):** Identificación inequívoca de las 75 parcelas y centros de acopio.
-   - **GTIN (Global Trade Item Number):** Identificación de sacos de exportación de 69kg y café pergamino de 55kg.
-   - **SSCC (Serial Shipping Container Code):** Agrupación logística de pallets consolidados para Europa y Asia.
-   - **GS1 2D Digital Link:** Enlace universal B2B / B2C mediante código bidimensional.
-3. **Reglamento UE 2023/1115 (EUDR):** Cero deforestación auditada mediante polígonos satelitales WGS84 sobre las 85 ha con fecha de corte de diciembre de 2020.
-4. **OWASP ASVS v4.0:** Protección Zero-Trust contra inyección SQL, ataques de repetición, escalamiento de privilegios y fuga de información sensible de productores.
-
----
-*Desarrollado para la Cooperativa Agraria Andes del Norte del Perú (COOPAANP) y el Proyecto APEC CTI 207 2023A.*
+*Desarrollado para la Cooperativa Agraria de Productores Agroecológicos del Norte del Perú (COOPAANP) y el Proyecto APEC CTI 207 2023A.*

@@ -15,6 +15,7 @@ import hashlib
 import hmac
 import os
 import sys
+import uuid
 
 # Agregar path raíz para importar módulos
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -37,7 +38,7 @@ class TestPlatformSecuritySuite(unittest.TestCase):
             "ambient_humidity_rh": 79.5
         }
         self.timestamp = time.time()
-        self.nonce = f"test_nonce_{int(self.timestamp * 1000)}"
+        self.nonce = f"test_nonce_{int(self.timestamp * 1000)}_{uuid.uuid4().hex[:10]}"
 
     def test_01_valid_signature_accepted(self):
         """Prueba que un payload legítimo con firma correcta es aceptado."""

@@ -16,13 +16,17 @@
     "gs1",
     "epcis",
     "digital-link",
-    "webxr",
-    "threejs",
+    "webgis",
+    "mapbox",
+    "postgis",
     "iot",
     "esg",
     "eudr",
     "cybersecurity"
   ],
   "author": "COOPAANP & GS1 Perú Team",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
 }

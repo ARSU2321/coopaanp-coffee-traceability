@@ -11,6 +11,17 @@ package-lock.json
 dist/
 build/
 
+# Variables de entorno y secretos (DATABASE_URL, DEEPSEEK_API_KEY, tokens)
+.env
+.env.*
+!.env.example
+
+# Clústeres PostgreSQL locales de prueba
+.pgtest-data/
+.pgtest.log
+.pgdata-test/
+.pgdata-test.log
+
 # Entornos y dependencias Python
 __pycache__/
 *.py[cod]

@@ -3,740 +3,266 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>COOPAANP | Plataforma Inmersiva de Trazabilidad 3D & ESG (APEC CTI 207 2023A)</title>
-  <style>
-    :root {
-      --bg-dark: #0a0f0d;
-      --bg-card: rgba(18, 26, 22, 0.88);
-      --bg-card-border: rgba(46, 125, 89, 0.35);
-      --accent-green: #2e7d59;
-      --accent-gold: #d4a373;
-      --accent-cyan: #38bdf8;
-      --accent-emerald: #10b981;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
+  <title>COOPAANP | Gemelo Digital 3D, LMS, Fintech & Trazabilidad GS1</title>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: var(--font-family);
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
-      user-select: none;
-    }
+  <!--
+    Token público de Mapbox (empieza por pk.). No uses tokens secretos (sk.).
+    Genera uno gratis en https://account.mapbox.com/access-tokens/
+    Alternativa para pruebas locales: abrir la app con ?mapbox_token=pk.eyJ1...
+  -->
+  <meta name="mapbox-access-token" content="">
 
-    /* 3D Canvas Viewport */
-    #canvas-container {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-    canvas { display: block; width: 100%; height: 100%; }
-
-    /* HUD Header */
-    header {
-      position: absolute;
-      top: 16px;
-      left: 20px;
-      right: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .brand-glass {
-      pointer-events: auto;
-      background: var(--bg-card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--bg-card-border);
-      border-radius: 14px;
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-    }
-
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      background: linear-gradient(135deg, #15803d, #d4a373);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: bold;
-      color: white;
-      box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
-    }
-
-    .brand-info h1 {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #fff;
-    }
-    .brand-info p {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .badge-pill {
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.2);
-      border: 1px solid rgba(34, 197, 94, 0.5);
-      color: #4ade80;
-      font-weight: 600;
-    }
-
-    /* Right Controls */
-    .controls-glass {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-action {
-      background: var(--bg-card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--bg-card-border);
-      color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-    }
-    .btn-action:hover {
-      background: rgba(46, 125, 89, 0.4);
-      border-color: var(--accent-emerald);
-      transform: translateY(-1px);
-    }
-    .btn-action.active {
-      background: var(--accent-green);
-      border-color: var(--accent-emerald);
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
-    }
-
-    /* Left Navigation Sidebar */
-    .sidebar {
-      position: absolute;
-      top: 90px;
-      left: 20px;
-      width: 250px;
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--bg-card-border);
-      border-radius: 16px;
-      padding: 14px;
-      z-index: 10;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sidebar-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      padding-left: 6px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      color: var(--text-main);
-      cursor: pointer;
-      transition: all 0.2s;
-      border: 1px solid transparent;
-    }
-    .nav-item:hover {
-      background: rgba(255,255,255,0.05);
-      border-color: rgba(255,255,255,0.1);
-    }
-    .nav-item.active {
-      background: linear-gradient(90deg, rgba(46, 125, 89, 0.6), rgba(16, 185, 129, 0.2));
-      border-color: var(--accent-emerald);
-      font-weight: 600;
-    }
-    .nav-icon { font-size: 16px; }
-
-    /* Floating Detail Card (Right Side) */
-    .detail-card {
-      position: absolute;
-      top: 90px;
-      right: 20px;
-      width: 380px;
-      max-height: calc(100vh - 120px);
-      overflow-y: auto;
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--bg-card-border);
-      border-radius: 16px;
-      padding: 20px;
-      z-index: 10;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .detail-card::-webkit-scrollbar { width: 5px; }
-    .detail-card::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding-bottom: 10px;
-    }
-    .card-header h2 { font-size: 16px; font-weight: 700; color: #fff; }
-    .card-header span { font-size: 11px; color: var(--accent-gold); font-weight: 600; }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .stat-box {
-      background: rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px;
-      padding: 10px;
-    }
-    .stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
-    .stat-value { font-size: 16px; font-weight: 700; color: #fff; }
-    .stat-unit { font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: 2px; }
-
-    /* Interactive 3D Beacon Tooltip */
-    .beacon-hint {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 999px;
-      padding: 8px 18px;
-      font-size: 12px;
-      color: var(--text-muted);
-      z-index: 10;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .dot-pulse {
-      width: 8px;
-      height: 8px;
-      background: var(--accent-emerald);
-      border-radius: 50%;
-      box-shadow: 0 0 10px var(--accent-emerald);
-      animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.6; }
-    }
-
-    /* Radar Chart Canvas */
-    .chart-container {
-      position: relative;
-      width: 100%;
-      height: 220px;
-      margin: 12px 0;
-      display: flex;
-      justify-content: center;
-    }
-
-    /* Timeline Stepper (EPCIS 2.0) */
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .timeline-event {
-      display: flex;
-      gap: 12px;
-      position: relative;
-    }
-    .timeline-event:not(:last-child)::before {
-      content: '';
-      position: absolute;
-      top: 24px;
-      left: 11px;
-      bottom: -12px;
-      width: 2px;
-      background: rgba(46, 125, 89, 0.4);
-    }
-    .timeline-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      border: 2px solid var(--accent-emerald);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      flex-shrink: 0;
-      z-index: 2;
-    }
-    .timeline-body {
-      background: rgba(0,0,0,0.25);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 8px;
-      padding: 8px 12px;
-      flex-grow: 1;
-    }
-    .timeline-title { font-size: 12px; font-weight: 700; color: #fff; }
-    .timeline-meta { font-size: 10px; color: var(--accent-gold); margin-top: 2px; }
-    .timeline-hash { font-family: monospace; font-size: 9px; color: var(--accent-cyan); word-break: break-all; margin-top: 4px; }
-
-    /* QR Code Display */
-    .qr-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 14px;
-      margin: 14px 0;
-      color: #000;
-      text-align: center;
-    }
-    .qr-card svg { width: 140px; height: 140px; }
-    .qr-card p { font-size: 10px; font-family: monospace; color: #333; margin-top: 6px; }
-
-    /* Language Switcher */
-    .lang-switcher {
-      display: flex;
-      background: rgba(0,0,0,0.3);
-      border-radius: 8px;
-      padding: 2px;
-    }
-    .lang-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .lang-btn.active {
-      background: var(--accent-green);
-      color: white;
-      font-weight: 600;
-    }
-  </style>
+  <link rel="stylesheet" href="css/styles.css">
+  <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
 </head>
 <body>
 
-  <!-- 3D WebGL / Canvas Container -->
-  <div id="canvas-container">
-    <canvas id="paramo-canvas"></canvas>
+  <!-- Contenedor del Gemelo Digital 3D (Mapbox GL JS + PostGIS) -->
+  <div id="map-container" role="region" aria-label="Mapa 3D del terroir de COOPAANP">
+    <div class="map-status map-status--loading" id="map-status" role="status" aria-live="polite">
+      <div class="map-status__icon"><span class="map-status__spinner" aria-hidden="true"></span></div>
+      <div class="map-status__copy">
+        <strong>Inicializando gemelo digital…</strong>
+        <span>Mapbox GL JS 3D + PostGIS</span>
+      </div>
+    </div>
   </div>
 
-  <!-- Top Header Navigation -->
+  <!-- Cabecera Superior HUD -->
   <header>
     <div class="brand-glass">
-      <div class="brand-logo">☕</div>
+      <div class="brand-logo" style="overflow:hidden; padding:0; background:none; width:38px; height:38px;">
+        <img src="img/img19.jpeg" alt="COOPAANP Logo" style="width:100%; height:100%; object-fit:contain; border-radius:10px;">
+      </div>
       <div class="brand-info">
-        <h1 id="txt-title">COOPAANP | Visor Inmersivo 3D</h1>
-        <p id="txt-subtitle">Pacaipampa & Shilcaya • 85 ha Orgánicas • Sierra Piurana</p>
+        <h1 id="txt-title">COOPAANP | Terroir & Gemelo Digital 3D</h1>
+        <p id="txt-subtitle">Pacaipampa & Shilcaya • 85 ha Orgánicas • WebGIS PostGIS, Sierra Piurana</p>
       </div>
       <span class="badge-pill" id="badge-altitude">2,150 m.s.n.m.</span>
       <span class="badge-pill" style="border-color:#38bdf8; color:#38bdf8; background:rgba(56,189,248,0.15);" id="txt-eudr-badge">EUDR Cero Deforestación</span>
     </div>
 
     <div class="controls-glass">
-      <div class="lang-switcher">
-        <button class="lang-btn active" onclick="setLanguage('es')">ES</button>
-        <button class="lang-btn" onclick="setLanguage('en')">EN</button>
-        <button class="lang-btn" onclick="setLanguage('ja')">日本語</button>
-      </div>
-
-      <button class="btn-action" id="btn-weather" onclick="toggleWeather()">
-        <span>⛅</span> <span id="txt-weather-btn">Clima: Despejado</span>
+      <button class="btn-action" id="btn-weather" onclick="cycleWeatherPreset()" title="Cambiar condiciones climáticas del páramo">
+        <span>⛅</span> <span id="txt-weather-btn">Clima: Niebla de Páramo</span>
       </button>
 
-      <button class="btn-action active" id="btn-xr" onclick="toggleWebXR()">
-        <span>🥽</span> <span id="txt-xr-btn">Modo Inmersivo (WebXR)</span>
+      <button class="btn-action" onclick="window.mapa3D.setTopView()" title="Alternar entre vista cenital y perspectiva 3D">
+        <span>🗺️</span> <span id="txt-view-btn">Mapa 2D</span>
+      </button>
+
+      <button class="btn-action" onclick="toggleAutoRotate()" id="btn-autorotate" title="Activar rotación continua">
+        <span>🔄</span> <span id="txt-autorotate">Giro 3D</span>
+      </button>
+
+      <button class="btn-action" onclick="window.mapa3D.resetView()" title="Restablecer posición de cámara">
+        <span>🎯</span> <span>Centrar</span>
+      </button>
+
+      <button class="btn-action" style="border-color:#d4a373; color:#d4a373;" onclick="openDeepSeekKeyModal()" title="Configurar API Key de DeepSeek">
+        <span>🔑</span> <span>DeepSeek API</span>
       </button>
     </div>
   </header>
 
-  <!-- Left Navigation Bar -->
+  <!-- Barra Lateral Izquierda de Navegación -->
   <nav class="sidebar">
-    <div class="sidebar-title" id="txt-nav-title">Módulos de Trazabilidad</div>
+    <div class="sidebar-title">Módulos de la Plataforma</div>
     <div class="nav-item active" onclick="switchView('overview')" id="nav-overview">
-      <span class="nav-icon">🏔️</span> <span id="txt-nav-overview">Páramo & Terroir 3D</span>
+      <span class="nav-icon">🏔️</span> <span>Páramo & Terroir 3D</span>
+    </div>
+    <div class="nav-item" onclick="switchView('parcels')" id="nav-parcels">
+      <span class="nav-icon">🌱</span> <span>Parcelas & Cultivos</span>
+    </div>
+    <div class="nav-item" onclick="switchView('gallery')" id="nav-gallery">
+      <span class="nav-icon">📷</span> <span>Fototeca de Campo (19)</span>
+    </div>
+    <div class="nav-item" onclick="switchView('telemetry')" id="nav-telemetry">
+      <span class="nav-icon">📡</span> <span>Telemetría IoT en Vivo</span>
     </div>
     <div class="nav-item" onclick="switchView('cupping')" id="nav-cupping">
-      <span class="nav-icon">🏆</span> <span id="txt-nav-cupping">Cata SCA & IA Scoring</span>
+      <span class="nav-icon">🏆</span> <span>Cata SCA & IA Scoring</span>
     </div>
-    <div class="nav-item" onclick="switchView('iot')" id="nav-iot">
-      <span class="nav-icon">📡</span> <span id="txt-nav-iot">Telemetría IoT en Vivo</span>
-    </div>
-    <div class="nav-item" onclick="switchView('esg')" id="nav-esg">
-      <span class="nav-icon">🌿</span> <span id="txt-nav-esg">Credenciales ESG & EUDR</span>
-    </div>
-    <div class="nav-item" onclick="switchView('gs1')" id="nav-gs1">
-      <span class="nav-icon">🔗</span> <span id="txt-nav-gs1">GS1 2D Digital Link</span>
+    <div class="nav-item" onclick="switchView('lms')" id="nav-lms">
+      <span class="nav-icon">🎓</span> <span>LMS Capacitación</span>
     </div>
     <div class="nav-item" onclick="switchView('fintech')" id="nav-fintech">
-      <span class="nav-icon">💰</span> <span id="txt-nav-fintech">Liquidación Justa (+15%)</span>
+      <span class="nav-icon">💰</span> <span>Fintech Cosecha Segura</span>
+    </div>
+    <div class="nav-item" onclick="switchView('gs1')" id="nav-gs1">
+      <span class="nav-icon">🔗</span> <span>GS1 2D Trace Completa</span>
+    </div>
+    <div class="nav-item" onclick="toggleChatbot()" id="nav-chat">
+      <span class="nav-icon">🤖</span> <span>Apu Páramo AI (Chat)</span>
     </div>
   </nav>
 
-  <!-- Right Floating Detail Panel -->
+  <!-- Panel Lateral Derecho de Detalle Dinámico -->
   <aside class="detail-card" id="detail-panel">
-    <!-- El contenido se inyecta dinámicamente según el módulo seleccionado -->
+    <!-- El contenido se inyecta dinámicamente con JavaScript -->
   </aside>
 
-  <!-- Bottom Interactive Helper Hint -->
-  <div class="beacon-hint">
-    <div class="dot-pulse"></div>
-    <span id="txt-hint">Haz clic y arrastra para rotar el páramo andino 3D. Selecciona balizas flotantes para inspección.</span>
+  <!-- Barra Inferior de Coordenadas GPS Reales en Tiempo Real -->
+  <div class="gps-hud-bar" id="gps-coords-display">
+    📍 Coordenadas Reales: <strong>-4.9518° S, -79.7194° W</strong> • Elevación: <strong>2,150 m.s.n.m.</strong> (Pacaipampa & Shilcaya)
   </div>
 
+  <!-- MODAL: Inspección de Proceso y Fotografías (Secado Solar, Beneficio, etc.) -->
+  <div class="modal-backdrop" id="modal-poi">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="modal-poi-title">☀️ Inspección de Proceso</h3>
+        <button class="modal-close" onclick="closeModal('modal-poi')">✕</button>
+      </div>
+      <div class="modal-body" id="modal-poi-body">
+        <!-- Contenido inyectado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Detalle de Parcela Vecina y Cultivos Sembrados -->
+  <div class="modal-backdrop" id="modal-parcel">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="modal-parcel-title">🌱 Parcela Georreferenciada</h3>
+        <button class="modal-close" onclick="closeModal('modal-parcel')">✕</button>
+      </div>
+      <div class="modal-body" id="modal-parcel-body">
+        <!-- Contenido inyectado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Configuración de DeepSeek API Key -->
+  <div class="modal-backdrop" id="modal-deepseek">
+    <div class="modal-window" style="width: 520px;">
+      <div class="modal-header">
+        <h3>🔑 Configurar API Key de DeepSeek</h3>
+        <button class="modal-close" onclick="closeModal('modal-deepseek')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:14px;">
+          Ingresa tu <strong>DeepSeek API Key</strong> para activar las consultas en tiempo real mediante el modelo <strong>DeepSeek-Chat (V3 / R1)</strong>. La clave se guarda de forma segura en tu navegador local y no se comparte externamente.
+        </p>
+
+        <div style="margin-bottom:14px;">
+          <label style="display:block; font-size:11px; font-weight:700; color:#fff; margin-bottom:6px;">API Key de DeepSeek:</label>
+          <input type="password" id="input-deepseek-key" placeholder="sk-..." style="width:100%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:10px 12px; color:#fff; font-family:var(--font-mono); font-size:12px;">
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
+          <button class="btn-secondary" onclick="clearDeepSeekKey()">Eliminar Clave</button>
+          <button class="btn-primary" onclick="saveDeepSeekKey()">Guardar y Activar DeepSeek</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Visor de Curso y Quiz LMS -->
+  <div class="modal-backdrop" id="modal-lms-course">
+    <div class="modal-window" style="width: 760px;">
+      <div class="modal-header">
+        <h3 id="modal-course-title">🎓 Curso de Capacitación Agraria</h3>
+        <button class="modal-close" onclick="closeModal('modal-lms-course')">✕</button>
+      </div>
+      <div class="modal-body" id="modal-course-body">
+        <!-- Inyección dinámica de lecciones y quiz -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Certificado Digital APEC-COOPAANP -->
+  <div class="modal-backdrop" id="modal-certificate">
+    <div class="modal-window" style="width: 720px; background:#0f172a; border-color:#d4a373;">
+      <div class="modal-header">
+        <h3 style="color:#d4a373;">🏆 Certificado Oficial de Competencias Agrarias</h3>
+        <button class="modal-close" onclick="closeModal('modal-certificate')">✕</button>
+      </div>
+      <div class="modal-body" id="modal-certificate-body" style="text-align:center; padding:30px 20px;">
+        <!-- Inyección del certificado -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Simulador de Escaneo Móvil QR Consumer Experience -->
+  <div class="modal-backdrop" id="modal-mobile-qr">
+    <div class="modal-window" style="width: 440px; background:#020617; border-color:#38bdf8; border-radius:28px;">
+      <div class="modal-header">
+        <h3 style="font-size:13px; color:#38bdf8;">📱 Vista del Consumidor (Móvil)</h3>
+        <button class="modal-close" onclick="closeModal('modal-mobile-qr')">✕</button>
+      </div>
+      <div class="modal-body" id="modal-mobile-body" style="padding:16px;">
+        <!-- Inyección del móvil -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Lightbox de Fotografías Reales de Campo en Alta Definición -->
+  <div class="modal-backdrop" id="modal-photo-lightbox">
+    <div class="modal-window" style="width: 780px; max-width: 95vw; background:#080e0b; border-color:#d4a373;">
+      <div class="modal-header">
+        <h3 id="lightbox-title" style="color:#d4a373; font-size:14px;">📷 Evidencia Fotográfica</h3>
+        <button class="modal-close" onclick="closeModal('modal-photo-lightbox')">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px; text-align:center;">
+        <img id="lightbox-img" src="" alt="Foto Real" style="max-width:100%; max-height:65vh; border-radius:10px; object-fit:contain; box-shadow:0 8px 30px rgba(0,0,0,0.8); margin:0 auto; display:block;">
+        <p id="lightbox-caption" style="font-size:12px; color:#cbd5e1; margin-top:12px; line-height:1.5; text-align:left; background:rgba(0,0,0,0.4); padding:10px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.08);"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chatbot Flotante "Apu Páramo AI" -->
+  <div class="chatbot-floater">
+    <div class="chatbot-window" id="chatbot-ui">
+      <div class="chat-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#10b981; display:flex; align-items:center; justify-content:center; font-size:13px;">🤖</div>
+          <div>
+            <div style="font-size:12px; font-weight:700; color:#fff;">Apu Páramo AI</div>
+            <div style="font-size:9px; color:#4ade80;" id="chat-status-indicator">● En línea (DeepSeek / Local)</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button style="background:transparent; border:none; color:var(--accent-gold); cursor:pointer; font-size:13px;" onclick="openDeepSeekKeyModal()" title="Configurar API Key">🔑</button>
+          <button style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:13px;" onclick="toggleChatbot()" title="Minimizar">✕</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages-container">
+        <!-- Mensajes del chat inyectados -->
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" id="chat-user-input" placeholder="Pregunta sobre secado, parcelas, créditos..." onkeydown="handleChatKeyDown(event)">
+        <button onclick="sendChatMessage()">Enviar</button>
+      </div>
+    </div>
+
+    <div class="chatbot-bubble-btn" onclick="toggleChatbot()" title="Abrir Apu Páramo AI">
+      💬
+    </div>
+  </div>
+
+  <!-- Scripts del Proyecto -->
+  <script src="js/points-of-interest.js"></script>
+  <script src="js/parcels.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/lms.js"></script>
+  <script src="js/fintech.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/traceability.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/mapa-3d.js"></script>
+
+  <!-- Lógica de Control de Vistas y Enrutamiento UI -->
   <script>
-    // =========================================================================
-    // 1. DICCIONARIO MULTILINGÜE (ESPAÑOL / ENGLISH / 日本語)
-    // =========================================================================
-    const I18N = {
-      es: {
-        title: "COOPAANP | Visor Inmersivo 3D",
-        subtitle: "Pacaipampa & Shilcaya • 85 ha Orgánicas • Sierra Piurana",
-        navTitle: "Módulos de Trazabilidad",
-        navOverview: "Páramo & Terroir 3D",
-        navCupping: "Cata SCA & IA Scoring",
-        navIot: "Telemetría IoT en Vivo",
-        navEsg: "Credenciales ESG & EUDR",
-        navGs1: "GS1 2D Digital Link",
-        navFintech: "Liquidación Justa (+15%)",
-        weatherBtn: "Clima: Niebla de Páramo",
-        xrBtn: "Modo Inmersivo (WebXR)",
-        hint: "Haz clic y arrastra para rotar el páramo andino 3D. Selecciona balizas para telemetría.",
-        eudrBadge: "EUDR Cero Deforestación",
-      },
-      en: {
-        title: "COOPAANP | 3D Immersive Viewer",
-        subtitle: "Pacaipampa & Shilcaya • 85 ha Organic • Piura Highlands, Peru",
-        navTitle: "Traceability Modules",
-        navOverview: "Páramo & 3D Terroir",
-        navCupping: "SCA Cupping & ML Scoring",
-        navIot: "Live IoT Telemetry",
-        navEsg: "ESG & EUDR Credentials",
-        navGs1: "GS1 2D Digital Link",
-        navFintech: "Fair Settlement (+15%)",
-        weatherBtn: "Weather: Páramo Mist",
-        xrBtn: "Immersive Mode (WebXR)",
-        hint: "Click and drag to rotate the 3D Andean páramo. Select beacons for live telemetry.",
-        eudrBadge: "EUDR Zero Deforestation",
-      },
-      ja: {
-        title: "COOPAANP | 3D没入型トレーサビリティ",
-        subtitle: "パカイパンパ & シルカヤ • 有機85ha • ペルー・ピウラ高地",
-        navTitle: "トレーサビリティ機能",
-        navOverview: "3Dパラモ生態系テロワール",
-        navCupping: "SCAカッピング & AIスコア",
-        navIot: "リアルタイムIoTテレメトリ",
-        navEsg: "ESG資格 & EU森林保護規制",
-        navGs1: "GS1 2D デジタルリンク",
-        navFintech: "生産者への直接還元(+15%)",
-        weatherBtn: "天候: パラモ霧",
-        xrBtn: "WebXR 3Dモード",
-        hint: "クリックしてドラッグし、3Dパラモ山岳地帯を回転・ズームできます。",
-        eudrBadge: "EU森林破壊ゼロ認証",
-      }
-    };
-
-    let currentLang = 'es';
-    function setLanguage(lang) {
-      currentLang = lang;
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.textContent.toLowerCase().includes(lang) || (lang==='ja' && btn.textContent==='日本語'));
-      });
-      const t = I18N[lang];
-      document.getElementById('txt-title').textContent = t.title;
-      document.getElementById('txt-subtitle').textContent = t.subtitle;
-      document.getElementById('txt-nav-title').textContent = t.navTitle;
-      document.getElementById('txt-nav-overview').textContent = t.navOverview;
-      document.getElementById('txt-nav-cupping').textContent = t.navCupping;
-      document.getElementById('txt-nav-iot').textContent = t.navIot;
-      document.getElementById('txt-nav-esg').textContent = t.navEsg;
-      document.getElementById('txt-nav-gs1').textContent = t.navGs1;
-      document.getElementById('txt-nav-fintech').textContent = t.navFintech;
-      document.getElementById('txt-weather-btn').textContent = t.weatherBtn;
-      document.getElementById('txt-xr-btn').textContent = t.xrBtn;
-      document.getElementById('txt-hint').textContent = t.hint;
-      document.getElementById('txt-eudr-badge').textContent = t.eudrBadge;
-      renderCurrentView();
-    }
-
-    // =========================================================================
-    // 2. MOTOR GRÁFICO 3D (CANVAS / PROCEDURAL ANDEAN PÁRAMO & DIGITAL TWIN)
-    // =========================================================================
-    const canvas = document.getElementById('paramo-canvas');
-    const ctx = canvas.getContext('2d');
-
-    let width, height;
-    function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    // Estado de la cámara 3D
-    let rotX = 0.55;
-    let rotY = -0.45;
-    let zoom = 1.0;
-    let isDragging = false;
-    let lastMouseX = 0, lastMouseY = 0;
-    let weatherMode = 'mist'; // 'mist' o 'clear'
-    let timeTick = 0;
-
-    canvas.addEventListener('mousedown', (e) => {
-      isDragging = true;
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
-    });
-    window.addEventListener('mouseup', () => isDragging = false);
-    canvas.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - lastMouseX;
-      const dy = e.clientY - lastMouseY;
-      rotY += dx * 0.005;
-      rotX += dy * 0.005;
-      rotX = Math.max(0.1, Math.min(Math.PI / 2 - 0.05, rotX));
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
+    // Inicializar el motor cartográfico 3D (Mapbox GL JS + PostGIS)
+    window.mapa3D = new CoopaanpMap('map-container', {
+      center: [-79.7194, -4.9518],
+      zoom: 14.6,
+      pitch: 65,
+      bearing: -18
     });
 
-    canvas.addEventListener('wheel', (e) => {
-      zoom *= e.deltaY > 0 ? 0.95 : 1.05;
-      zoom = Math.max(0.5, Math.min(2.5, zoom));
-      e.preventDefault();
-    }, { passive: false });
-
-    // Balizas 3D interactivas
-    const BEACONS = [
-      { id: 'iot', x: -80, y: 35, z: -60, label: 'Estación Páramo (2,250m)', color: '#38bdf8', icon: '📡' },
-      { id: 'wet_mill', x: 40, y: -20, z: 20, label: 'Beneficio & Fermentación #4', color: '#10b981', icon: '🧪' },
-      { id: 'drying', x: 80, y: -15, z: 80, label: 'Secado Solar (Camas)', color: '#d4a373', icon: '☀️' },
-      { id: 'plot', x: -30, y: 15, z: 10, label: 'Parcela Juan Huamán (GLN)', color: '#a855f7', icon: '🌱' }
-    ];
-
-    // Proyección 3D a 2D (Iso-perspective)
-    function project3D(x, y, z) {
-      // Rotación Y
-      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-      const x1 = x * cosY - z * sinY;
-      const z1 = z * cosY + x * sinY;
-
-      // Rotación X
-      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-      const y2 = y * cosX - z1 * sinX;
-      const z2 = z1 * cosX + y * sinX;
-
-      const scale = (350 / (z2 + 500)) * zoom;
-      return {
-        x: width / 2 + x1 * scale,
-        y: height / 2 - y2 * scale,
-        scale: scale,
-        zDepth: z2
-      };
-    }
-
-    // Render loop de la escena 3D
-    function render3D() {
-      timeTick += 0.02;
-      ctx.clearRect(0, 0, width, height);
-
-      // Fondo degradado de alta montaña / páramo
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-      if (weatherMode === 'mist') {
-        bgGrad.addColorStop(0, '#0c1b18');
-        bgGrad.addColorStop(0.5, '#122320');
-        bgGrad.addColorStop(1, '#070f0d');
-      } else {
-        bgGrad.addColorStop(0, '#0f2b38');
-        bgGrad.addColorStop(0.5, '#18382d');
-        bgGrad.addColorStop(1, '#0a1713');
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Generar malla topográfica del páramo andino (Malla de elevación 24x24)
-      const gridSize = 20;
-      const step = 20;
-      const half = (gridSize * step) / 2;
-
-      for (let i = 0; i < gridSize; i++) {
-        for (let j = 0; j < gridSize; j++) {
-          const gx = (i * step) - half;
-          const gz = (j * step) - half;
-
-          // Función de elevación montañosa altoandina
-          const dist = Math.sqrt(gx * gx + gz * gz);
-          const gy = Math.sin(gx * 0.015) * 40 + Math.cos(gz * 0.018) * 35 - (dist * 0.15);
-
-          const p1 = project3D(gx, gy, gz);
-          const p2 = project3D(gx + step, gy, gz);
-          const p3 = project3D(gx, gy, gz + step);
-
-          if (p1.zDepth > -400) {
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = 'rgba(46, 125, 89, 0.22)';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p3.x, p3.y);
-            ctx.stroke();
-
-            // Dibujar cafetales y vegetación de sombra en nodos selectos
-            if ((i + j) % 3 === 0 && gy > -10) {
-              const plantP = project3D(gx + step*0.5, gy + 4, gz + step*0.5);
-              ctx.beginPath();
-              ctx.arc(plantP.x, plantP.y, Math.max(1.5, 3 * plantP.scale), 0, Math.PI * 2);
-              ctx.fillStyle = (i % 2 === 0) ? '#22c55e' : '#15803d';
-              ctx.fill();
-
-              // Granos de café maduros (cereza roja)
-              if (Math.sin(i * 9 + j) > 0.4) {
-                ctx.beginPath();
-                ctx.arc(plantP.x + 2, plantP.y - 2, Math.max(1, 1.8 * plantP.scale), 0, Math.PI * 2);
-                ctx.fillStyle = '#ef4444';
-                ctx.fill();
-              }
-            }
-          }
-        }
-      }
-
-      // Dibujar polígono EUDR de la parcela certificada (85 ha)
-      const polyPts = [
-        project3D(-120, 25, -60),
-        project3D(10, 30, -90),
-        project3D(70, -10, 20),
-        project3D(-20, 0, 70)
-      ];
-      ctx.beginPath();
-      ctx.moveTo(polyPts[0].x, polyPts[0].y);
-      for (let k = 1; k < polyPts.length; k++) ctx.lineTo(polyPts[k].x, polyPts[k].y);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
-      ctx.fill();
-      ctx.strokeStyle = '#10b981';
-      ctx.setLineDash([5, 5]);
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Dibujar balizas flotantes 3D
-      BEACONS.forEach(b => {
-        const floatY = b.y + Math.sin(timeTick * 2 + b.x) * 4;
-        const p = project3D(b.x, floatY, b.z);
-        const baseP = project3D(b.x, b.y - 10, b.z);
-
-        // Línea vertical holográfica
-        ctx.beginPath();
-        ctx.moveTo(baseP.x, baseP.y);
-        ctx.lineTo(p.x, p.y);
-        ctx.strokeStyle = b.color;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // Anillo de pulso
-        ctx.beginPath();
-        const pulseR = Math.max(6, 14 * p.scale + Math.sin(timeTick * 4) * 3);
-        ctx.arc(p.x, p.y, pulseR, 0, Math.PI * 2);
-        ctx.strokeStyle = b.color;
-        ctx.stroke();
-
-        // Nodo circular central
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(4, 9 * p.scale), 0, Math.PI * 2);
-        ctx.fillStyle = b.color;
-        ctx.fill();
-
-        // Etiqueta flotante
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${b.icon} ${b.label}`, p.x, p.y - 16);
-      });
-
-      // Efecto niebla de páramo
-      if (weatherMode === 'mist') {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
-        for (let m = 0; m < 5; m++) {
-          const mistX = (Math.sin(timeTick * 0.3 + m) * width * 0.5) + width * 0.5;
-          const mistY = (Math.cos(timeTick * 0.2 + m) * height * 0.3) + height * 0.5;
-          ctx.beginPath();
-          ctx.ellipse(mistX, mistY, 300, 70, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      requestAnimationFrame(render3D);
-    }
-    requestAnimationFrame(render3D);
-
-    function toggleWeather() {
-      weatherMode = weatherMode === 'mist' ? 'clear' : 'mist';
-      const label = weatherMode === 'mist' ? 'Clima: Niebla de Páramo' : 'Clima: Despejado';
-      document.getElementById('txt-weather-btn').textContent = label;
-    }
-
-    function toggleWebXR() {
-      const btn = document.getElementById('btn-xr');
-      btn.classList.toggle('active');
-      if (btn.classList.contains('active')) {
-        rotX = 0.35;
-        zoom = 1.35;
-        alert("Modo Inmersivo WebXR activado: Vista espacial inmersiva del páramo de Pacaipampa.");
-      } else {
-        zoom = 1.0;
-      }
-    }
-
-    // =========================================================================
-    // 3. ENRUTADOR DE MÓDULOS Y VISTAS DE DETALLE
-    // =========================================================================
     let currentView = 'overview';
 
     function switchView(viewId) {
@@ -747,18 +273,21 @@
       renderCurrentView();
     }
 
+    // Renderizado dinámico del panel lateral según la vista seleccionada
     function renderCurrentView() {
       const panel = document.getElementById('detail-panel');
+      if (!panel) return;
 
       if (currentView === 'overview') {
         panel.innerHTML = `
           <div class="card-header">
             <div>
               <h2>Terroir Pacaipampa & Shilcaya</h2>
-              <span>GLN: 7751234500018 • Microcuenca Altoandina</span>
+              <span>Coordenadas Reales: -4.9518° S, -79.7194° W • 2,150 msnm</span>
             </div>
             <span class="badge-pill">SCA 87.5 pts</span>
           </div>
+
           <div class="stat-grid">
             <div class="stat-box">
               <div class="stat-label">Área Certificada</div>
@@ -769,34 +298,200 @@
               <div class="stat-value">75<span class="stat-unit">productores</span></div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Altitud Promedio</div>
+              <div class="stat-label">Altitud Terroir</div>
               <div class="stat-value">2,150<span class="stat-unit">msnm</span></div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Variedad Predominante</div>
-              <div class="stat-value" style="font-size:13px; color:#d4a373;">Geisha & Bourbon</div>
+              <div class="stat-label">Variedades Clave</div>
+              <div class="stat-value" style="font-size:12px; color:#d4a373;">Geisha & Bourbon</div>
             </div>
           </div>
-          <p style="font-size:12px; color:var(--text-muted); line-height:1.5;">
-            El café de COOPAANP crece bajo dosel de sombra de especies nativas de páramo (Romerillo y Aliso), beneficiándose de maduración lenta por oscilación térmica andina (8°C noche / 24°C mediodía).
+
+          <p style="font-size:11px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">
+            El café de la Cooperativa COOPAANP madura lentamente bajo sombra de especies nativas (Romerillo y Aliso) en la franja de amortiguamiento del páramo andino de Pacaipampa. La oscilación térmica diurna (8°C noche / 24°C día) concentra azúcares complejos y acidez brillante.
           </p>
-          <div style="margin-top:14px; padding:10px; border-radius:10px; background:rgba(46,125,89,0.2); border:1px solid rgba(46,125,89,0.4);">
-            <div style="font-size:11px; font-weight:700; color:#4ade80;">Relevo Generacional Activo:</div>
-            <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">15 jóvenes rurales certificados como Agrónomos Digitales operan los nodos IoT y el registro EPCIS 2.0.</div>
+
+          <div style="background:rgba(46,125,89,0.2); border:1px solid rgba(46,125,89,0.4); border-radius:10px; padding:10px; font-size:11px; margin-bottom:12px;">
+            <strong style="color:#4ade80;">Puntos de Interés Interactivos en el Gemelo Digital 3D:</strong>
+            <p style="color:#cbd5e1; margin-top:4px;">Haz clic en los marcadores del mapa 3D (☀️ Secado Solar, 🧪 Beneficio Húmedo, 🌱 Cosecha, 📡 Estación LoRaWAN, 🏆 Lab Q-Grader, 🌲 Vivero) para ver la ficha técnica y sus enlaces GS1 Digital Link.</p>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn-primary" style="flex:1;" onclick="openPoiModal(window.POINTS_OF_INTEREST[0])">☀️ Ver Secado Solar</button>
+            <button class="btn-secondary" style="flex:1;" onclick="switchView('parcels')">🌱 Ver Parcelas</button>
           </div>
         `;
-      } else if (currentView === 'cupping') {
+      } else if (currentView === 'parcels') {
+        // Vista de Parcelas Vecinas y Cultivos Sembrados
+        let parcelsHtml = '';
+        window.SURROUNDING_PARCELS.forEach(p => {
+          parcelsHtml += `
+            <div style="background:rgba(0,0,0,0.35); border:1px solid ${p.color}40; border-radius:10px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="openParcelModalById('${p.id}')">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:20px;">${p.producerPhoto}</span>
+                  <div>
+                    <h3 style="font-size:13px; font-weight:700; color:#fff;">${p.name}</h3>
+                    <div style="font-size:10px; color:${p.color}; font-weight:600;">${p.producer}</div>
+                  </div>
+                </div>
+                <span class="badge-pill" style="font-size:9px;">${p.areaHa} ha • ${p.altitude}</span>
+              </div>
+
+              <div style="margin-top:8px; font-size:11px; color:#94a3b8;">
+                <strong style="color:#cbd5e1;">Cultivos Sembrados:</strong>
+                <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">
+                  ${p.crops.map(c => `<span style="background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:4px; font-size:10px; color:#e2e8f0;">${c.name} (${c.percentage}%)</span>`).join('')}
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:10px; color:var(--text-muted); border-top:1px solid rgba(255,255,255,0.06); padding-top:6px;">
+                <span>Coords: ${p.coords.latStr}, ${p.coords.lngStr}</span>
+                <span style="color:#38bdf8; font-weight:bold;">Ver ficha →</span>
+              </div>
+            </div>
+          `;
+        });
+
         panel.innerHTML = `
           <div class="card-header">
             <div>
-              <h2>Perfil de Cata SCA & IA ML</h2>
+              <h2>Parcelas Vecinas & Cultivos</h2>
+              <span>Comunidad Campesina de Shilcaya & Pacaipampa</span>
+            </div>
+            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">6 Zonas Mapeadas</span>
+          </div>
+          <p style="font-size:11px; color:var(--text-muted); margin-bottom:12px;">
+            Mapeo satelital y agronómico de las parcelas de los socios para conocer con precisión los cultivos sembrados, variedades y áreas de amortiguamiento ecológico.
+          </p>
+          ${parcelsHtml}
+        `;
+      } else if (currentView === 'gallery') {
+        // Vista de Fototeca & Evidencias Reales de Campo (Carpeta /img/)
+        let photosHtml = '';
+        window.REAL_IMAGES_CATALOG.forEach(img => {
+          photosHtml += `
+            <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.08); border-radius:12px; overflow:hidden; margin-bottom:14px; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
+              <div style="height:190px; overflow:hidden; position:relative; cursor:pointer;" onclick="openPhotoLightbox('${img.file}', '${img.title}', '${img.description}')">
+                <img src="${img.file}" alt="${img.title}" style="width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.3s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+                <span class="badge-pill" style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.75); border-color:#38bdf8; color:#38bdf8; font-size:9px;">${img.stage}</span>
+              </div>
+              <div style="padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <h4 style="font-size:13px; font-weight:700; color:#fff;">${img.title}</h4>
+                  <span style="font-size:9px; color:#d4a373; font-weight:bold;">${img.category}</span>
+                </div>
+                <p style="font-size:11px; color:#cbd5e1; margin-top:6px; line-height:1.45;">${img.description}</p>
+                <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; font-size:10px; color:var(--text-muted); border-top:1px solid rgba(255,255,255,0.06); padding-top:6px;">
+                  <span style="font-family:var(--font-mono); font-size:9px;">📁 ${img.file}</span>
+                  <span style="color:#38bdf8; font-weight:bold; cursor:pointer;" onclick="openPhotoLightbox('${img.file}', '${img.title}', '${img.description}')">🔍 Ampliar foto →</span>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Fototeca & Evidencias Reales</h2>
+              <span>19 Fotografías Auténticas de COOPAANP (Carpeta /img/)</span>
+            </div>
+            <span class="badge-pill" style="border-color:#d4a373; color:#d4a373;">19 Evidencias</span>
+          </div>
+          <p style="font-size:11px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
+            Registro fotográfico de campo que respalda la trazabilidad de la cooperativa: catación sensorial SCA, análisis físico de granos, germinadores de bambú, viveros tecnificados, faenas comunitarias en laderas andinas, pesaje de sacos en acopio y presencia en FICAFE.
+          </p>
+          ${photosHtml}
+        `;
+      } else if (currentView === 'telemetry') {
+        // Vista de Telemetría IoT en Vivo con Controles
+        const s = window.telemetry.state;
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Telemetría IoT en Tiempo Real</h2>
+              <span>Nodo Activo: ${window.telemetry.currentNode}</span>
+            </div>
+            <span class="badge-pill" style="border-color:#10b981; color:#10b981;" id="pill-telemetry-status">LoRaWAN Cifrado</span>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Temp. Ambiente</div>
+              <div class="stat-value" id="val-temp">${s.ambientTemp}<span class="stat-unit">°C</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Humedad Relativa</div>
+              <div class="stat-value" id="val-hum">${s.humidityRh}<span class="stat-unit">%</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">pH Fermentación</div>
+              <div class="stat-value" style="color:#10b981;" id="val-ph">${s.fermentationPh}<span class="stat-unit">pH</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Humedad Secado Solar</div>
+              <div class="stat-value" style="color:#d4a373;" id="val-grain">${s.grainMoisture}<span class="stat-unit">%</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Radiación Solar PAR</div>
+              <div class="stat-value" id="val-rad">${s.solarRadiation}<span class="stat-unit">W/m²</span></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Humedad de Suelo</div>
+              <div class="stat-value" id="val-soil">${s.soilMoisture}<span class="stat-unit">% VWC</span></div>
+            </div>
+          </div>
+
+          <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; margin-bottom:14px;">
+            <div style="font-size:11px; font-weight:700; color:#fff; margin-bottom:8px;">Control de Simulación de Sensores en Vivo:</div>
+
+            <div style="margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:2px;">
+                <span>Humedad de Grano en Secador Solar:</span>
+                <span id="slider-grain-lbl" style="color:#d4a373; font-weight:bold;">${s.grainMoisture}%</span>
+              </div>
+              <input type="range" class="range-slider" min="9.5" max="22.0" step="0.1" value="${s.grainMoisture}" oninput="updateGrainMoistureSlider(this.value)">
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:2px;">
+                <span>pH de Fermentación Anaeróbica:</span>
+                <span id="slider-ph-lbl" style="color:#10b981; font-weight:bold;">${s.fermentationPh} pH</span>
+              </div>
+              <input type="range" class="range-slider" min="3.80" max="6.20" step="0.05" value="${s.fermentationPh}" oninput="updatePhSlider(this.value)">
+            </div>
+
+            <div style="margin-bottom:4px;">
+              <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:2px;">
+                <span>Radiación Solar (W/m²):</span>
+                <span id="slider-rad-lbl" style="color:#38bdf8; font-weight:bold;">${s.solarRadiation} W/m²</span>
+              </div>
+              <input type="range" class="range-slider" min="0" max="1200" step="10" value="${s.solarRadiation}" oninput="updateRadSlider(this.value)">
+            </div>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(56,189,248,0.3); border-radius:10px; padding:10px; font-size:10px; font-family:var(--font-mono); color:#cbd5e1;">
+            <div style="color:#38bdf8; font-weight:bold; margin-bottom:4px;">Criptografía de Hardware ATECC608A:</div>
+            <div>Firma HMAC: <span style="color:#4ade80;" id="val-sig">${s.lastSignature}</span></div>
+            <div>Nonce: <span id="val-nonce">${s.lastNonce}</span> • Drift: <span id="val-drift">${s.driftSeconds}s</span> (Válido)</div>
+          </div>
+        `;
+      } else if (currentView === 'cupping') {
+        // Vista de Catación SCA
+        panel.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h2>Perfil de Cata SCA & IA Scoring</h2>
               <span>Lote: LOT-2026-PAC-SHIL-088</span>
             </div>
             <span class="badge-pill" style="background:rgba(212,163,115,0.2); border-color:#d4a373; color:#d4a373;">Score: 87.50</span>
           </div>
-          <div class="chart-container">
+
+          <div style="display:flex; justify-content:center; margin:10px 0;">
             <canvas id="radar-canvas" width="240" height="220"></canvas>
           </div>
+
           <div class="stat-grid">
             <div class="stat-box">
               <div class="stat-label">Fragancia / Aroma</div>
@@ -811,187 +506,880 @@
               <div class="stat-value">9.00<span class="stat-unit">/10</span></div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">Predicción Gradient Boosting</div>
+              <div class="stat-label">Predicción IA ML</div>
               <div class="stat-value" style="color:#38bdf8;">87.42<span class="stat-unit">pts</span></div>
             </div>
           </div>
-          <div style="font-size:11px; color:var(--text-muted); background:rgba(0,0,0,0.3); padding:8px 10px; border-radius:8px;">
-            <strong>Notas de Cata Oficiales:</strong> Jazmín de altura, flor de café, miel de abeja de páramo, lima dulce, cuerpo sedoso y posgusto prolongado a panela orgánica.
+
+          <div style="font-size:11px; color:var(--text-muted); background:rgba(0,0,0,0.3); padding:10px; border-radius:8px; line-height:1.5;">
+            <strong>Notas de Cata Oficiales (Q-Grader CQI #88412):</strong> Flor de jazmín de altura, lima dulce, miel de abeja silvestre de páramo, cuerpo sedoso y posgusto prolongado a panela orgánica.
           </div>
         `;
         setTimeout(drawRadarChart, 30);
-      } else if (currentView === 'iot') {
-        panel.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>Telemetría IoT en Tiempo Real</h2>
-              <span>Gateway LoRaWAN Shilcaya-02</span>
-            </div>
-            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">mTLS Cifrado</span>
-          </div>
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="stat-label">Temp. Fermentación</div>
-              <div class="stat-value">21.4<span class="stat-unit">°C</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Acidez / pH Actual</div>
-              <div class="stat-value" style="color:#10b981;">4.15<span class="stat-unit">pH</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Humedad Secado</div>
-              <div class="stat-value">11.2<span class="stat-unit">%</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Radiación Solar PAR</div>
-              <div class="stat-value">840<span class="stat-unit">W/m²</span></div>
-            </div>
-          </div>
-          <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px; margin-top:8px;">
-            <div style="font-size:11px; font-weight:700; color:#fff; margin-bottom:6px;">Curva Cinética de Descenso de pH (36h):</div>
-            <div style="height:70px; display:flex; align-items:flex-end; gap:6px; padding:0 4px;">
-              <div style="height:90%; flex:1; background:#38bdf8; border-radius:3px;" title="0h: pH 6.1"></div>
-              <div style="height:80%; flex:1; background:#38bdf8; border-radius:3px;" title="6h: pH 5.6"></div>
-              <div style="height:70%; flex:1; background:#38bdf8; border-radius:3px;" title="12h: pH 5.1"></div>
-              <div style="height:60%; flex:1; background:#38bdf8; border-radius:3px;" title="18h: pH 4.7"></div>
-              <div style="height:52%; flex:1; background:#38bdf8; border-radius:3px;" title="24h: pH 4.4"></div>
-              <div style="height:46%; flex:1; background:#10b981; border-radius:3px;" title="30h: pH 4.25"></div>
-              <div style="height:42%; flex:1; background:#10b981; border-radius:3px;" title="36h: pH 4.15 (Óptimo)"></div>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-muted); margin-top:4px;">
-              <span>Inicio (pH 6.1)</span>
-              <span>Punto Óptimo Lavado (pH 4.15)</span>
-            </div>
-          </div>
-          <p style="font-size:10px; font-family:monospace; color:#38bdf8; margin-top:10px; word-break:break-all;">
-            ATECC608A Signature: 7b29a1...ec4f | Nonce: valid (0 drift)
-          </p>
-        `;
-      } else if (currentView === 'esg') {
-        panel.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>Credenciales ESG & Cumplimiento EUDR</h2>
-              <span>Reglamento UE 2023/1115</span>
-            </div>
-            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">Validado</span>
-          </div>
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="stat-label">Deforestación 2020-2026</div>
-              <div class="stat-value" style="color:#10b981;">0.00<span class="stat-unit">%</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Huella Hídrica</div>
-              <div class="stat-value">3.8<span class="stat-unit">L/kg pergamino</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Captura de Carbono</div>
-              <div class="stat-value">12.4<span class="stat-unit">tCO2e/ha/año</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Sello Social SPP</div>
-              <div class="stat-value" style="font-size:13px; color:#d4a373;">100% Familiar</div>
-            </div>
-          </div>
-          <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:10px; font-size:11px;">
-            <p><strong>Polígono Satelital EUDR Georreferenciado:</strong></p>
-            <p style="font-family:monospace; font-size:9px; color:#cbd5e1; margin-top:4px;">
-              POLYGON((-79.7214 -4.9521, -79.7180 -4.9490, -79.7120 -4.9540, -79.7214 -4.9521))
-            </p>
-            <p style="margin-top:6px; color:#4ade80;">Auditoría satelital mensual sin afectación de bosque primario ni franja de páramo.</p>
-          </div>
-        `;
-      } else if (currentView === 'gs1') {
-        panel.innerHTML = `
-          <div class="card-header">
-            <div>
-              <h2>GS1 2D Digital Link & EPCIS 2.0</h2>
-              <span>Resolución B2B & B2C</span>
-            </div>
-            <span class="badge-pill">Verificado</span>
-          </div>
-          <div class="qr-card">
-            <!-- SVG QR Code interactivo -->
-            <svg viewBox="0 0 100 100">
-              <rect width="100" height="100" fill="#fff"/>
-              <path d="M10,10 h30 v30 h-30 z M15,15 v20 h20 v-20 z M20,20 h10 v10 h-10 z" fill="#000"/>
-              <path d="M60,10 h30 v30 h-30 z M65,15 v20 h20 v-20 z M70,20 h10 v10 h-10 z" fill="#000"/>
-              <path d="M10,60 h30 v30 h-30 z M15,65 v20 h20 v-20 z M20,70 h10 v10 h-10 z" fill="#000"/>
-              <rect x="45" y="15" width="8" height="8" fill="#000"/>
-              <rect x="45" y="30" width="8" height="8" fill="#000"/>
-              <rect x="45" y="45" width="8" height="8" fill="#000"/>
-              <rect x="15" y="45" width="8" height="8" fill="#000"/>
-              <rect x="30" y="45" width="8" height="8" fill="#000"/>
-              <rect x="60" y="45" width="12" height="12" fill="#000"/>
-              <rect x="75" y="60" width="12" height="12" fill="#000"/>
-              <rect x="45" y="65" width="8" height="8" fill="#000"/>
-              <rect x="60" y="80" width="20" height="8" fill="#000"/>
-            </svg>
-            <p>https://id.coopaanp.org.pe/01/07751234560100/21/SER-042</p>
-          </div>
-          <div class="timeline">
-            <div class="timeline-event">
-              <div class="timeline-dot">1</div>
-              <div class="timeline-body">
-                <div class="timeline-title">Cosecha Selectiva (23.5°Bx)</div>
-                <div class="timeline-meta">GLN 7751234501015 • Parcela El Páramo</div>
-                <div class="timeline-hash">Hash: 8a4f10...b29c</div>
-              </div>
-            </div>
-            <div class="timeline-event">
-              <div class="timeline-dot">2</div>
-              <div class="timeline-body">
-                <div class="timeline-title">Eco-Beneficio & Fermentación 36h</div>
-                <div class="timeline-meta">GRAI 7751234.FERM.004 • pH 4.15</div>
-                <div class="timeline-hash">Hash: c712e4...09aa</div>
-              </div>
-            </div>
-            <div class="timeline-event">
-              <div class="timeline-dot">3</div>
-              <div class="timeline-body">
-                <div class="timeline-title">Secado Solar & Ensacado 69kg</div>
-                <div class="timeline-meta">SSCC 377512345000000015 • Hamburgo</div>
-                <div class="timeline-hash">Hash: df4146...85f4 (Inmutable)</div>
-              </div>
-            </div>
-          </div>
-        `;
+      } else if (currentView === 'lms') {
+        // Vista del Sistema LMS
+        renderLmsView(panel);
       } else if (currentView === 'fintech') {
+        // Vista de Fintech Cosecha Segura
+        renderFintechView(panel);
+      } else if (currentView === 'gs1') {
+        // Vista de Trazabilidad QR GS1 2D Completa
+        renderGs1View(panel);
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZADO DEL MÓDULO LMS (AUTENTICACIÓN, CURSOS, CERTIFICADOS)
+    // =========================================================================
+    function renderLmsView(panel) {
+      const user = window.lms.currentUser;
+
+      if (!user) {
+        // Pantalla de Ingreso con Usuarios y Claves al LMS
         panel.innerHTML = `
           <div class="card-header">
             <div>
-              <h2>Liquidación Justa & Desintermediación</h2>
-              <span>Recuperación de Valor Territorial</span>
+              <h2>LMS Capacitación COOPAANP</h2>
+              <span>Fortalecimiento Comercial, Financiero y Digital</span>
             </div>
-            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">+15% Directo</span>
+            <span class="badge-pill" style="border-color:#a855f7; color:#a855f7;">Acceso Seguro</span>
           </div>
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="stat-label">Precio Tradicional (Intermediario)</div>
-              <div class="stat-value" style="color:#ef4444;">$180<span class="stat-unit">/qq</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Precio COOPAANP Directo</div>
-              <div class="stat-value" style="color:#10b981;">$212<span class="stat-unit">/qq</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Margen Recuperado</div>
-              <div class="stat-value">+15.2<span class="stat-unit">%</span></div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">Destino de la Prima</div>
-              <div class="stat-value" style="font-size:12px; color:#d4a373;">Ahorro & Educación Juvenil</div>
+
+          <p style="font-size:11px; color:var(--text-muted); line-height:1.5; margin-bottom:14px;">
+            Bienvenido al Sistema de Gestión de Aprendizaje (LMS) del proyecto APEC CTI 207. Para acceder a los cursos y certificaciones, ingresa con tu usuario y clave.
+          </p>
+
+          <div style="margin-bottom:14px; border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.1); cursor:pointer;" onclick="openPhotoLightbox('img/img15.jpeg', 'Escuela de Campo ECA en Vivero Comunitario', 'Socias y socios de COOPAANP fortaleciendo sus capacidades agronómicas y comerciales')">
+            <img src="img/img15.jpeg" alt="Escuela de Campo ECA" style="width:100%; height:130px; object-fit:cover; display:block;">
+            <div style="background:rgba(0,0,0,0.65); padding:6px 10px; font-size:9px; color:#cbd5e1; display:flex; justify-content:space-between;">
+              <span>👥 Escuela de Campo (ECA) • Fortalecimiento Comunitario</span>
+              <span style="color:#38bdf8;">🔍 Ampliar</span>
             </div>
           </div>
-          <div style="background:rgba(0,0,0,0.3); border-radius:10px; padding:12px; font-size:11px; line-height:1.6;">
-            <p><strong>Impacto Económico en las 75 Familias:</strong></p>
-            <p style="color:var(--text-muted); margin-top:4px;">
-              Al vincular directamente el código 2D GS1 Digital Link con compradores internacionales, se elimina la cadena de 3 intermediarios locales en Piura, transfiriendo S/ 145,000 adicionales anuales al territorio.
-            </p>
+
+          <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:10px; font-weight:700; color:#fff; margin-bottom:4px;">Usuario / Correo Electrónico:</label>
+              <input type="text" id="lms-email" placeholder="ej: juan.huaman@coopaanp.org" style="width:100%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:7px; padding:8px 10px; color:#fff; font-size:11px;">
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:10px; font-weight:700; color:#fff; margin-bottom:4px;">Contraseña:</label>
+              <input type="password" id="lms-pass" placeholder="••••••••" style="width:100%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:7px; padding:8px 10px; color:#fff; font-size:11px;">
+            </div>
+
+            <button class="btn-primary" style="width:100%;" onclick="submitLmsLogin()">Ingresar al LMS</button>
+          </div>
+
+          <div style="background:rgba(168,85,247,0.1); border:1px solid rgba(168,85,247,0.3); border-radius:10px; padding:12px; font-size:11px;">
+            <div style="font-weight:700; color:#c084fc; margin-bottom:6px;">⚡ Cuentas Demostrativas Rápidas:</div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <button class="btn-secondary" style="font-size:10px; text-align:left; padding:6px 10px;" onclick="quickLogin('juan.huaman@coopaanp.org', 'agro2026')">
+                👨‍🌾 <strong>Don Juan Huamán (Productor Socio)</strong><br>
+                <span style="color:var(--text-muted);">juan.huaman@coopaanp.org • clave: agro2026</span>
+              </button>
+              <button class="btn-secondary" style="font-size:10px; text-align:left; padding:6px 10px;" onclick="quickLogin('carmen.agronomo@coopaanp.org', 'tecnico2026')">
+                👩‍🔬 <strong>Carmen Jiménez (Joven Agrónoma Digital)</strong><br>
+                <span style="color:var(--text-muted);">carmen.agronomo@coopaanp.org • clave: tecnico2026</span>
+              </button>
+              <button class="btn-secondary" style="font-size:10px; text-align:left; padding:6px 10px;" onclick="quickLogin('admin@coopaanp.org', 'admin2026')">
+                👔 <strong>Dirección Técnica (Administrador)</strong><br>
+                <span style="color:var(--text-muted);">admin@coopaanp.org • clave: admin2026</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Panel del Usuario Autenticado en el LMS
+      let tracksHtml = '';
+      window.LMS_TRACKS.forEach(track => {
+        let coursesHtml = '';
+        track.courses.forEach(c => {
+          const isDone = user.completedCourses.includes(c.id);
+          coursesHtml += `
+            <div style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:10px; margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:11px; font-weight:700; color:#fff;">${c.title}</div>
+                <div style="font-size:9px; color:var(--text-muted); margin-top:2px;">${c.duration} • Nivel ${c.level}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${isDone ? '<span style="font-size:10px; color:#4ade80; font-weight:bold;">✔ Completado</span>' : ''}
+                <button class="btn-primary" style="padding:4px 10px; font-size:10px;" onclick="openCourseModal('${c.id}')">${isDone ? 'Repasar' : 'Iniciar'}</button>
+              </div>
+            </div>
+          `;
+        });
+
+        tracksHtml += `
+          <div style="background:rgba(255,255,255,0.02); border:1px solid ${track.color}40; border-radius:12px; padding:12px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+              <span style="font-size:16px;">${track.icon}</span>
+              <h3 style="font-size:12px; font-weight:700; color:#fff;">${track.title}</h3>
+            </div>
+            <p style="font-size:10px; color:var(--text-muted); line-height:1.4;">${track.description}</p>
+            ${coursesHtml}
+          </div>
+        `;
+      });
+
+      panel.innerHTML = `
+        <div class="card-header">
+          <div>
+            <h2>${user.avatar} ${user.name}</h2>
+            <span>${user.role}</span>
+          </div>
+          <button class="btn-secondary" style="padding:4px 8px; font-size:10px;" onclick="logoutLms()">Cerrar Sesión</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Progreso Global</div>
+            <div class="stat-value" style="color:#10b981;">${user.progress}<span class="stat-unit">%</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Puntos de Habilidad</div>
+            <div class="stat-value" style="color:#eab308;">${user.xp}<span class="stat-unit">XP</span></div>
+          </div>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.3); border-radius:8px; padding:8px 12px; margin-bottom:12px; font-size:10px;">
+          <strong style="color:#cbd5e1;">Insignias Ganadas:</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">
+            ${user.badges.map(b => `<span style="background:rgba(212,163,115,0.2); border:1px solid #d4a373; color:#d4a373; padding:2px 6px; border-radius:4px;">🏅 ${b}</span>`).join('')}
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <button class="btn-primary" style="width:100%; background:linear-gradient(90deg, #10b981, #0284c7); border:none;" onclick="openCertificateModal()">
+            🏆 Ver Certificado Oficial de Competencias APEC
+          </button>
+        </div>
+
+        <div style="font-size:11px; font-weight:700; color:#fff; margin-bottom:8px;">Plan de Fortalecimiento Agrario (3 Ejes):</div>
+        ${tracksHtml}
+      `;
+    }
+
+    function submitLmsLogin() {
+      const email = document.getElementById('lms-email').value;
+      const pass = document.getElementById('lms-pass').value;
+      const res = window.lms.login(email, pass);
+      if (res.success) {
+        renderCurrentView();
+      } else {
+        alert(res.message);
+      }
+    }
+
+    function quickLogin(email, pass) {
+      window.lms.login(email, pass);
+      renderCurrentView();
+    }
+
+    function logoutLms() {
+      window.lms.logout();
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // RENDERIZADO DEL MÓDULO FINTECH (FINANCIAMIENTO DE PRÓXIMAS COSECHAS)
+    // =========================================================================
+    function renderFintechView(panel) {
+      const user = window.lms.currentUser;
+      const agroScoreData = window.fintech.calculateAgroScore(user);
+      const defaultCalc = window.fintech.calculateLoan(8000, 9, 'Recolección Selectiva y Jornales de Cosecha');
+
+      panel.innerHTML = `
+        <div class="card-header">
+          <div>
+            <h2>Fintech COOPAANP: Crédito Cosecha</h2>
+            <span>Microcréditos Verdes & Adelanto de Cosecha</span>
+          </div>
+          <span class="badge-pill" style="border-color:#10b981; color:#10b981;">0.95% Mensual</span>
+        </div>
+
+        <!-- Tarjeta de Agro-Score de Confianza -->
+        <div style="background:linear-gradient(135deg, rgba(16,185,129,0.18), rgba(2,132,199,0.15)); border:1px solid #10b981; border-radius:12px; padding:14px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:10px; color:#cbd5e1; text-transform:uppercase;">Agro-Score de Confianza Digital</div>
+              <div style="font-size:22px; font-weight:bold; color:#4ade80;">${agroScoreData.score} / 100</div>
+              <div style="font-size:11px; color:#38bdf8; font-weight:600;">Categoría: ${agroScoreData.category}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px; color:#94a3b8;">Límite Pre-aprobado:</div>
+              <div style="font-size:16px; font-weight:bold; color:#fff;">${agroScoreData.maxCredit}</div>
+              <div style="font-size:9px; color:#4ade80;">Sin hipotecar la tierra</div>
+            </div>
+          </div>
+          <div style="margin-top:10px; font-size:10px; color:#cbd5e1; border-top:1px solid rgba(255,255,255,0.1); padding-top:8px;">
+            ${agroScoreData.reasons.map(r => `<div>✔ ${r}</div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Simulador Interactivo de Crédito -->
+        <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:12px; font-weight:700; color:#fff; margin-bottom:10px;">Simulador de Financiamiento de Cosecha:</div>
+
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:2px;">
+              <span>Monto Solicitado (S/):</span>
+              <span id="loan-amount-lbl" style="color:#4ade80; font-weight:bold;">S/ 8,000</span>
+            </div>
+            <input type="range" class="range-slider" min="2000" max="40000" step="1000" value="8000" oninput="updateLoanCalc()">
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:2px;">
+              <span>Plazo de Pago (Meses hasta liquidación de acopio):</span>
+              <span id="loan-months-lbl" style="color:#38bdf8; font-weight:bold;">9 meses</span>
+            </div>
+            <input type="range" class="range-slider" min="4" max="12" step="1" value="9" oninput="updateLoanCalc()">
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:10px; color:var(--text-muted); margin-bottom:4px;">Destino del Crédito:</label>
+            <select id="loan-purpose" style="width:100%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:7px; padding:8px 10px; color:#fff; font-size:11px;" onchange="updateLoanCalc()">
+              <option>Recolección Selectiva y Jornales de Cosecha</option>
+              <option>Fertilización Orgánica (Guano de Islas y Compost)</option>
+              <option>Infraestructura de Secadores Solares (Marquesinas)</option>
+              <option>Renovación y Manejo de Tejidos en Cafetales</option>
+            </select>
+          </div>
+
+          <!-- Cuadro Comparativo Cooperativa vs Banca Comercial -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;" id="loan-comparison-grid">
+            <div style="background:rgba(16,185,129,0.15); border:1px solid #10b981; border-radius:8px; padding:10px;">
+              <div style="font-size:10px; color:#4ade80; font-weight:bold;">COOPAANP (0.95%)</div>
+              <div style="font-size:15px; font-weight:bold; color:#fff; margin-top:3px;">S/ ${defaultCalc.coop.monthlyFee}<span style="font-size:9px; font-weight:normal;">/mes</span></div>
+              <div style="font-size:9px; color:#cbd5e1; margin-top:2px;">Interés total: S/ ${defaultCalc.coop.totalInterest}</div>
+            </div>
+            <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.4); border-radius:8px; padding:10px;">
+              <div style="font-size:10px; color:#f87171; font-weight:bold;">Banca Tradicional (3.5%)</div>
+              <div style="font-size:15px; font-weight:bold; color:#fff; margin-top:3px;">S/ ${defaultCalc.bank.monthlyFee}<span style="font-size:9px; font-weight:normal;">/mes</span></div>
+              <div style="font-size:9px; color:#cbd5e1; margin-top:2px;">Interés total: S/ ${defaultCalc.bank.totalInterest}</div>
+            </div>
+          </div>
+
+          <div style="background:rgba(46,125,89,0.25); border-radius:8px; padding:8px 10px; text-align:center; font-size:11px; color:#4ade80; font-weight:bold; margin-bottom:12px;" id="loan-savings-alert">
+            🎉 Ahorras S/ ${defaultCalc.savingsSoles} (${defaultCalc.savingsPercent}%) gracias a la Cooperativa
+          </div>
+
+          <button class="btn-primary" style="width:100%;" onclick="submitLoanApplication()">Solicitar Pre-Aprobación Digital Inmediata</button>
+        </div>
+      `;
+    }
+
+    function updateLoanCalc() {
+      const amountSlider = document.querySelector('input[min="2000"]');
+      const monthsSlider = document.querySelector('input[min="4"]');
+      const purposeSelect = document.getElementById('loan-purpose');
+      if (!amountSlider || !monthsSlider) return;
+
+      const amount = parseFloat(amountSlider.value);
+      const months = parseInt(monthsSlider.value);
+      const purpose = purposeSelect ? purposeSelect.value : '';
+
+      document.getElementById('loan-amount-lbl').textContent = `S/ ${amount.toLocaleString()}`;
+      document.getElementById('loan-months-lbl').textContent = `${months} meses`;
+
+      const res = window.fintech.calculateLoan(amount, months, purpose);
+      const compGrid = document.getElementById('loan-comparison-grid');
+      if (compGrid) {
+        compGrid.innerHTML = `
+          <div style="background:rgba(16,185,129,0.15); border:1px solid #10b981; border-radius:8px; padding:10px;">
+            <div style="font-size:10px; color:#4ade80; font-weight:bold;">COOPAANP (0.95%)</div>
+            <div style="font-size:15px; font-weight:bold; color:#fff; margin-top:3px;">S/ ${res.coop.monthlyFee}<span style="font-size:9px; font-weight:normal;">/mes</span></div>
+            <div style="font-size:9px; color:#cbd5e1; margin-top:2px;">Interés total: S/ ${res.coop.totalInterest}</div>
+          </div>
+          <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.4); border-radius:8px; padding:10px;">
+            <div style="font-size:10px; color:#f87171; font-weight:bold;">Banca Tradicional (3.5%)</div>
+            <div style="font-size:15px; font-weight:bold; color:#fff; margin-top:3px;">S/ ${res.bank.monthlyFee}<span style="font-size:9px; font-weight:normal;">/mes</span></div>
+            <div style="font-size:9px; color:#cbd5e1; margin-top:2px;">Interés total: S/ ${res.bank.totalInterest}</div>
           </div>
         `;
       }
+      const savingsAlert = document.getElementById('loan-savings-alert');
+      if (savingsAlert) {
+        savingsAlert.innerHTML = `🎉 Ahorras S/ ${res.savingsSoles} (${res.savingsPercent}%) gracias a la Cooperativa`;
+      }
+    }
+
+    function submitLoanApplication() {
+      const code = 'CRED-2026-PAC-' + Math.floor(100 + Math.random() * 900);
+      alert(`✅ ¡Solicitud Pre-aprobada con éxito!\nCódigo de Operación: ${code}\nTasa: 0.95% mensual\nEl desembolso se coordinará con la Dirección Técnica de COOPAANP.`);
+    }
+
+    // =========================================================================
+    // RENDERIZADO DEL MÓDULO GS1 2D DIGITAL LINK (TRAZABILIDAD COMPLETA)
+    // =========================================================================
+    function renderGs1View(panel) {
+      const d = window.batchDossier;
+      panel.innerHTML = `
+        <div class="card-header">
+          <div>
+            <h2>GS1 2D Digital Link & EPCIS 2.0</h2>
+            <span>Lote: ${d.lotNumber}</span>
+          </div>
+          <span class="badge-pill" style="border-color:#10b981; color:#10b981;">Inmutable SHA-256</span>
+        </div>
+
+        <!-- Tarjeta QR Interactivo -->
+        <div style="background:#ffffff; border-radius:12px; padding:14px; text-align:center; color:#000; margin-bottom:14px;">
+          <!-- SVG QR Code Oficial GS1 -->
+          <svg viewBox="0 0 100 100" style="width:130px; height:130px; margin:0 auto; display:block;">
+            <rect width="100" height="100" fill="#fff"/>
+            <path d="M10,10 h28 v28 h-28 z M14,14 v20 h20 v-20 z M18,18 h12 v12 h-12 z" fill="#000"/>
+            <path d="M62,10 h28 v28 h-28 z M66,14 v20 h20 v-20 z M70,18 h12 v12 h-12 z" fill="#000"/>
+            <path d="M10,62 h28 v28 h-28 z M14,66 v20 h20 v-20 z M18,70 h12 v12 h-12 z" fill="#000"/>
+            <rect x="44" y="14" width="8" height="8" fill="#000"/>
+            <rect x="44" y="28" width="8" height="8" fill="#000"/>
+            <rect x="44" y="44" width="8" height="8" fill="#000"/>
+            <rect x="14" y="44" width="8" height="8" fill="#000"/>
+            <rect x="28" y="44" width="8" height="8" fill="#000"/>
+            <rect x="62" y="44" width="12" height="12" fill="#000"/>
+            <rect x="76" y="60" width="12" height="12" fill="#000"/>
+            <rect x="44" y="66" width="8" height="8" fill="#000"/>
+            <rect x="62" y="78" width="22" height="8" fill="#000"/>
+          </svg>
+          <div style="font-family:var(--font-mono); font-size:9px; color:#1e293b; margin-top:6px; word-break:break-all;">
+            ${d.digitalLinkUri}
+          </div>
+          <div style="display:flex; justify-content:center; gap:8px; margin-top:8px;">
+            <button class="btn-primary" style="padding:4px 10px; font-size:10px;" onclick="openMobileQrSimulator()">📱 Simular Escaneo Móvil</button>
+            <button class="btn-secondary" style="padding:4px 10px; font-size:10px; color:#0f172a;" onclick="copyQrLink()">📋 Copiar URL</button>
+          </div>
+        </div>
+
+        <!-- Evidencias Fotográficas Reales de Trazabilidad -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <div style="border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.1); cursor:pointer;" onclick="openPhotoLightbox('img/img17.jpeg', 'Pesaje Digital y Rotulado de Lotes', 'Recepción oficial de sacos en balanza digital electrónica con código GS1')">
+            <img src="img/img17.jpeg" alt="Pesaje en Acopio" style="width:100%; height:85px; object-fit:cover; display:block;">
+            <div style="background:rgba(0,0,0,0.65); padding:4px 6px; font-size:9px; color:#cbd5e1;">⚖️ Pesaje y Lote</div>
+          </div>
+          <div style="border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.1); cursor:pointer;" onclick="openPhotoLightbox('img/img3.jpeg', 'Catación Oficial SCA', 'Evaluación sensorial de cata con 87.50 puntos')">
+            <img src="img/img3.jpeg" alt="Catación SCA" style="width:100%; height:85px; object-fit:cover; display:block;">
+            <div style="background:rgba(0,0,0,0.65); padding:4px 6px; font-size:9px; color:#cbd5e1;">🏆 Cata SCA 87.5 pts</div>
+          </div>
+        </div>
+
+        <!-- Ficha Técnica Completa -->
+        <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; margin-bottom:12px; font-size:11px; line-height:1.5;">
+          <div style="font-weight:700; color:#fff; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:4px; margin-bottom:8px;">
+            📍 Datos de Origen & Productor:
+          </div>
+          <div><strong>Productor:</strong> ${d.producer.name} (${d.producer.farmName})</div>
+          <div><strong>Ubicación:</strong> ${d.producer.community}</div>
+          <div><strong>Coordenadas GPS:</strong> <span style="color:#38bdf8;">${d.producer.coords.latStr}, ${d.producer.coords.lngStr}</span></div>
+          <div><strong>Altitud Finca:</strong> ${d.producer.altitude}</div>
+          <div><strong>Variedades Botánicas:</strong> ${d.botany.varieties}</div>
+          <div><strong>Sombra Nativa:</strong> ${d.botany.shadeCanopy}</div>
+          <div><strong>Cosecha Selectiva:</strong> ${d.botany.harvestDate}</div>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; margin-bottom:12px; font-size:11px; line-height:1.5;">
+          <div style="font-weight:700; color:#fff; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:4px; margin-bottom:8px;">
+            🧪 Beneficio, Fermentación & Secado:
+          </div>
+          <div><strong>Método:</strong> ${d.processing.method}</div>
+          <div><strong>Fermentación:</strong> ${d.processing.fermentationHours}h (pH ${d.processing.startingPh} → corte a pH ${d.processing.endingPh})</div>
+          <div><strong>Huella Hídrica:</strong> ${d.processing.waterConsumption}</div>
+          <div><strong>Secado Solar:</strong> ${d.processing.dryingDays} días en camas africanas elevadas</div>
+          <div><strong>Humedad Final de Grano:</strong> <span style="color:#4ade80; font-weight:bold;">${d.processing.finalMoisture}</span></div>
+          <div><strong>Actividad de Agua (aw):</strong> ${d.processing.waterActivity}</div>
+        </div>
+
+        <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:12px; margin-bottom:12px; font-size:11px;">
+          <div style="font-weight:700; color:#4ade80; margin-bottom:4px;">🌿 Validación EUDR & Captura de Carbono:</div>
+          <div><strong>Reglamento UE 2023/1115:</strong> Cero Deforestación Auditado</div>
+          <div><strong>Huella de Carbono:</strong> ${d.eudrAndEsg.carbonFootprint}</div>
+          <div style="font-family:var(--font-mono); font-size:9px; color:#94a3b8; margin-top:4px;">${d.eudrAndEsg.polygonWkt}</div>
+        </div>
+
+        <!-- Línea de Tiempo Criptográfica EPCIS 2.0 -->
+        <div style="font-size:11px; font-weight:700; color:#fff; margin-bottom:8px;">Cadena de Custodia Inmutable (SHA-256):</div>
+        <div class="timeline">
+          ${d.blockchainTimeline.map(evt => `
+            <div class="timeline-event">
+              <div class="timeline-dot">${evt.step}</div>
+              <div class="timeline-body">
+                <div class="timeline-title">${evt.title}</div>
+                <div class="timeline-meta">${evt.gln} • ${evt.date}</div>
+                <div class="timeline-hash">Hash: ${evt.hash}</div>
+                <div style="font-size:9px; color:#cbd5e1; margin-top:2px;">Operador: ${evt.operator}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function copyQrLink() {
+      navigator.clipboard.writeText(window.batchDossier.digitalLinkUri);
+      alert('📋 Enlace GS1 2D Digital Link copiado al portapapeles.');
+    }
+
+    function openMobileQrSimulator() {
+      const d = window.batchDossier;
+      const modal = document.getElementById('modal-mobile-qr');
+      const body = document.getElementById('modal-mobile-body');
+      body.innerHTML = `
+        <div style="border:8px solid #334155; border-radius:22px; padding:12px; background:#0f172a; color:#fff; font-family:var(--font-sans);">
+          <div style="text-align:center; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1);">
+            <div style="font-size:11px; color:#38bdf8; font-weight:bold;">COOPAANP • GS1 DIGITAL LINK</div>
+            <div style="font-size:14px; font-weight:bold; margin-top:2px;">Café de Páramo Geisha & Bourbon</div>
+            <div style="font-size:10px; color:#d4a373;">Lote: ${d.lotNumber}</div>
+          </div>
+
+          <div style="margin:10px 0; text-align:center;">
+            <span class="badge-pill" style="font-size:12px; padding:4px 12px;">SCA 87.50 Extraordinario</span>
+          </div>
+
+          <div style="margin:8px 0; border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.1);">
+            <img src="img/img13.jpeg" alt="Cafetal COOPAANP" style="width:100%; height:120px; object-fit:cover; display:block;">
+          </div>
+
+          <div style="font-size:11px; line-height:1.45; color:#cbd5e1; margin-bottom:10px;">
+            <strong>Productor:</strong> ${d.producer.name}<br>
+            <strong>Origen:</strong> Shilcaya, Pacaipampa, Piura (${d.producer.altitude})<br>
+            <strong>Proceso:</strong> ${d.processing.method}<br>
+            <strong>Secado Solar:</strong> 18 días en camas elevadas (11.2% humedad)
+          </div>
+
+          <div style="background:rgba(16,185,129,0.2); border:1px solid #10b981; border-radius:8px; padding:8px; font-size:10px; color:#4ade80;">
+            ✔ Certificado Cero Deforestación EUDR 2023/1115<br>
+            ✔ +15% de Retorno Directo al Agricultor
+          </div>
+        </div>
+      `;
+      modal.classList.add('active');
+    }
+
+    // =========================================================================
+    // MODALES: POI (PROCESOS & FOTOS), PARCELAS, LMS Y DEEPSEEK
+    // =========================================================================
+    function openPoiModal(poi) {
+      const modal = document.getElementById('modal-poi');
+      const title = document.getElementById('modal-poi-title');
+      const body = document.getElementById('modal-poi-body');
+
+      title.innerHTML = `${poi.icon} ${poi.name} • ${poi.altitude}`;
+
+      let photosHtml = '';
+      if (poi.photos && poi.photos.length > 0) {
+        photosHtml = `
+          <div class="photo-gallery-grid">
+            ${poi.photos.map(p => `
+              <div class="photo-card" style="box-shadow:0 4px 14px rgba(0,0,0,0.4);">
+                <div class="photo-view" style="overflow:hidden; height:185px; cursor:pointer;" onclick="openPhotoLightbox('${p.src || ''}', '${p.title}', '${p.caption}')">
+                  ${p.src ? `<img src="${p.src}" alt="${p.title}" style="width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.3s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">` : (window.PHOTO_GALLERY[p.type] || '')}
+                </div>
+                <div class="photo-meta">
+                  <div class="photo-title" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>${p.title}</span>
+                    <span style="font-size:9px; color:#38bdf8; font-weight:bold;">🔍 Ampliar</span>
+                  </div>
+                  <div class="photo-caption">${p.caption}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      let stepsHtml = '';
+      if (poi.process && poi.process.steps) {
+        stepsHtml = `
+          <div style="font-size:12px; font-weight:700; color:#fff; margin-bottom:6px;">${poi.process.title}:</div>
+          <div class="process-step-list">
+            ${poi.process.steps.map(s => `
+              <div class="process-step-item">
+                <div class="process-step-num">${s.num}</div>
+                <div class="process-step-info">
+                  <h4>${s.name}</h4>
+                  <p>${s.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      let reportHtml = '';
+      if (poi.report) {
+        const keys = Object.keys(poi.report).filter(k => k !== 'conclusion');
+        reportHtml = `
+          <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px; margin-top:14px;">
+            <div style="font-size:12px; font-weight:700; color:#d4a373; margin-bottom:8px;">📋 Informe Técnico del Proceso:</div>
+            <div class="stat-grid" style="margin-bottom:10px;">
+              ${keys.map(k => `
+                <div class="stat-box">
+                  <div class="stat-label">${k}</div>
+                  <div class="stat-value" style="font-size:12px;">${poi.report[k]}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div style="font-size:11px; color:#cbd5e1; line-height:1.5; border-top:1px solid rgba(255,255,255,0.08); padding-top:8px;">
+              <strong style="color:#4ade80;">Conclusión Técnica:</strong> ${poi.report.conclusion}
+            </div>
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        <div style="font-size:11px; color:#38bdf8; font-weight:600; margin-bottom:12px;">
+          📍 Coordenadas Reales: ${poi.coords.latStr}, ${poi.coords.lngStr} (Lat: ${poi.coords.lat}, Lng: ${poi.coords.lng})
+        </div>
+        ${photosHtml}
+        ${stepsHtml}
+        ${reportHtml}
+      `;
+
+      modal.classList.add('active');
+    }
+
+    function openParcelModalById(parcelId) {
+      const parcel = window.SURROUNDING_PARCELS.find(p => p.id === parcelId);
+      if (parcel) openParcelModal(parcel);
+    }
+
+    function openParcelModal(parcel) {
+      const modal = document.getElementById('modal-parcel');
+      const title = document.getElementById('modal-parcel-title');
+      const body = document.getElementById('modal-parcel-body');
+
+      title.innerHTML = `${parcel.producerPhoto} ${parcel.name} • ${parcel.areaHa} Hectáreas`;
+
+      body.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+          <div>
+            <h3 style="font-size:15px; font-weight:700; color:#fff;">${parcel.producer}</h3>
+            <div style="font-size:11px; color:${parcel.color};">${parcel.producerRole}</div>
+            <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">GLN Parcela: ${parcel.gln} • Altitud: ${parcel.altitude}</div>
+            <div style="font-size:10px; color:#38bdf8; margin-top:2px;">Coords: ${parcel.coords.latStr}, ${parcel.coords.lngStr}</div>
+          </div>
+          <span class="badge-pill" style="border-color:#10b981; color:#10b981;">EUDR Certificado</span>
+        </div>
+
+        ${parcel.realPhoto ? `
+          <div style="margin-bottom:14px; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); box-shadow:0 4px 16px rgba(0,0,0,0.5);">
+            <img src="${parcel.realPhoto}" alt="${parcel.name}" style="width:100%; height:190px; object-fit:cover; display:block; cursor:pointer;" onclick="openPhotoLightbox('${parcel.realPhoto}', '${parcel.name}', '${parcel.realPhotoDesc}')">
+            <div style="background:rgba(0,0,0,0.7); padding:8px 12px; font-size:10px; color:#cbd5e1; display:flex; justify-content:space-between; align-items:center;">
+              <span>📷 ${parcel.realPhotoDesc}</span>
+              <span style="color:#38bdf8; font-weight:bold; cursor:pointer;" onclick="openPhotoLightbox('${parcel.realPhoto}', '${parcel.name}', '${parcel.realPhotoDesc}')">🔍 Ampliar foto</span>
+            </div>
+          </div>
+        ` : ''}
+
+        <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:12px; font-weight:700; color:#fff; margin-bottom:10px;">🌾 Distribución de Cultivos Sembrados:</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${parcel.crops.map(c => `
+              <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:12px; color:#fff;">${c.name}</strong>
+                  <span style="font-size:12px; font-weight:bold; color:#4ade80;">${c.percentage}% (${c.areaHa} ha)</span>
+                </div>
+                <div style="font-size:10px; color:${parcel.color}; margin-top:2px;">Variedad: ${c.variety}</div>
+                <div style="font-size:10px; color:#cbd5e1; margin-top:2px;">Estado: ${c.status}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="stat-grid" style="margin-bottom:14px;">
+          <div class="stat-box">
+            <div class="stat-label">Pronóstico Cosecha 2026</div>
+            <div class="stat-value">${parcel.harvestForecast.expectedQuintals}<span class="stat-unit">qq pergamino</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Meta de Calidad</div>
+            <div class="stat-value" style="font-size:12px; color:#d4a373;">${parcel.harvestForecast.qualityTarget}</div>
+          </div>
+        </div>
+
+        <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:10px; font-size:11px;">
+          <strong style="color:#4ade80;">Certificaciones y Suelo:</strong>
+          <div style="color:#cbd5e1; margin-top:4px;">${parcel.certifications.join(' • ')}</div>
+          <div style="color:var(--text-muted); font-size:10px; margin-top:2px;">Tipo de Suelo: ${parcel.soilType}</div>
+          <div style="color:var(--text-muted); font-size:10px; margin-top:2px;">Riego: ${parcel.irrigationType}</div>
+        </div>
+      `;
+
+      modal.classList.add('active');
+    }
+
+    function openPhotoLightbox(src, title, caption) {
+      if (!src) return;
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-title').innerHTML = `📷 ${title || 'Fotografía de Campo'}`;
+      document.getElementById('lightbox-caption').innerHTML = caption || '';
+      document.getElementById('modal-photo-lightbox').classList.add('active');
+    }
+
+    function openCourseModal(courseId) {
+      let foundCourse = null;
+      let foundTrack = null;
+      for (const t of window.LMS_TRACKS) {
+        for (const c of t.courses) {
+          if (c.id === courseId) { foundCourse = c; foundTrack = t; break; }
+        }
+      }
+      if (!foundCourse) return;
+
+      const modal = document.getElementById('modal-lms-course');
+      const title = document.getElementById('modal-course-title');
+      const body = document.getElementById('modal-course-body');
+
+      title.innerHTML = `🎓 ${foundCourse.title}`;
+
+      body.innerHTML = `
+        <div style="font-size:11px; color:${foundTrack.color}; font-weight:700; margin-bottom:8px;">${foundTrack.title} • ${foundCourse.duration}</div>
+        <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:16px;">${foundCourse.summary}</p>
+
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;">
+          ${foundCourse.lessons.map(l => `
+            <div style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:12px;">
+              <h4 style="font-size:12px; font-weight:700; color:#fff; margin-bottom:6px;">${l.title}</h4>
+              <p style="font-size:11px; color:#cbd5e1; line-height:1.5;">${l.content}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="background:rgba(168,85,247,0.15); border:1px solid #a855f7; border-radius:12px; padding:14px;">
+          <div style="font-size:12px; font-weight:700; color:#c084fc; margin-bottom:6px;">📝 Evaluación Rápida del Módulo:</div>
+          <div style="font-size:11px; color:#fff; margin-bottom:8px;">${foundCourse.quiz.question}</div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${foundCourse.quiz.options.map((opt, idx) => `
+              <label style="display:flex; align-items:center; gap:8px; font-size:11px; color:#cbd5e1; cursor:pointer;">
+                <input type="radio" name="quiz_opt" value="${idx}">
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+          <button class="btn-primary" style="margin-top:12px;" onclick="submitCourseQuiz('${foundCourse.id}', ${foundCourse.quiz.correct})">Comprobar y Finalizar Lección</button>
+        </div>
+      `;
+
+      modal.classList.add('active');
+    }
+
+    function submitCourseQuiz(courseId, correctIdx) {
+      const selected = document.querySelector('input[name="quiz_opt"]:checked');
+      if (!selected) {
+        alert('Por favor selecciona una respuesta para la evaluación.');
+        return;
+      }
+      if (parseInt(selected.value) === correctIdx) {
+        window.lms.completeCourse(courseId);
+        alert('🎉 ¡Respuesta Correcta! Has ganado +300 XP y completado el curso.');
+        closeModal('modal-lms-course');
+        renderCurrentView();
+      } else {
+        alert('❌ Respuesta incorrecta. Revisa los contenidos de la lección e intenta nuevamente.');
+      }
+    }
+
+    function openCertificateModal() {
+      const user = window.lms.currentUser;
+      if (!user) return;
+
+      const modal = document.getElementById('modal-certificate');
+      const body = document.getElementById('modal-certificate-body');
+
+      const certCode = 'CERT-APEC-2026-' + Math.floor(1000 + Math.random() * 9000);
+      const certHash = '9b4f7a...3e81';
+
+      body.innerHTML = `
+        <div style="border:3px solid #d4a373; border-radius:16px; padding:24px; background:radial-gradient(circle, #1e293b 0%, #0f172a 100%);">
+          <div style="font-size:13px; letter-spacing:2px; color:#d4a373; text-transform:uppercase;">Cooperativa Agraria COOPAANP & GS1 Perú</div>
+          <div style="font-size:10px; color:#94a3b8; margin-top:2px;">Proyecto APEC CTI 207 2023A • Trazabilidad Inmersiva & Finanzas Rurales</div>
+
+          <h2 style="font-size:24px; color:#fff; font-weight:bold; margin:18px 0 6px 0;">CERTIFICADO DE COMPETENCIAS</h2>
+          <div style="font-size:11px; color:#cbd5e1;">Se otorga con distinción y reconocimiento agrario a:</div>
+
+          <div style="font-size:22px; font-weight:bold; color:#4ade80; margin:12px 0;">${user.name}</div>
+          <div style="font-size:12px; color:#38bdf8;">${user.role}</div>
+
+          <p style="font-size:11px; color:#cbd5e1; max-width:540px; margin:16px auto; line-height:1.5;">
+            Por haber superado satisfactoriamente los módulos de formación en <strong>Capacidades Comerciales de Exportación Directa (+15%)</strong>, <strong>Gestión Financiera de Costos y Microcrédito</strong> y <strong>Manejo de Tecnologías Digitales IoT y Trazabilidad GS1 2D</strong>.
+          </p>
+
+          <div style="display:flex; justify-content:space-around; align-items:center; margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:16px;">
+            <div>
+              <div style="font-size:10px; color:#d4a373; font-weight:bold;">Ing. Carlos Maza</div>
+              <div style="font-size:9px; color:#94a3b8;">Dirección Técnica APEC</div>
+            </div>
+            <div>
+              <div style="font-size:9px; font-family:var(--font-mono); color:#38bdf8;">Código: ${certCode}</div>
+              <div style="font-size:8px; font-family:var(--font-mono); color:#94a3b8;">Firma SHA-256: ${certHash}</div>
+            </div>
+            <div>
+              <div style="font-size:10px; color:#d4a373; font-weight:bold;">Don Juan Huamán</div>
+              <div style="font-size:9px; color:#94a3b8;">Presidente COOPAANP</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.add('active');
+    }
+
+    function openDeepSeekKeyModal() {
+      const modal = document.getElementById('modal-deepseek');
+      const input = document.getElementById('input-deepseek-key');
+      input.value = window.chatbot.apiKey;
+      modal.classList.add('active');
+    }
+
+    function saveDeepSeekKey() {
+      const input = document.getElementById('input-deepseek-key');
+      window.chatbot.setApiKey(input.value);
+      alert('🔑 API Key de DeepSeek configurada correctamente.');
+      closeModal('modal-deepseek');
+      updateChatStatus();
+    }
+
+    function clearDeepSeekKey() {
+      window.chatbot.setApiKey('');
+      document.getElementById('input-deepseek-key').value = '';
+      alert('Clave eliminada. Se utilizará el motor local de conocimiento de COOPAANP.');
+      closeModal('modal-deepseek');
+      updateChatStatus();
+    }
+
+    function updateChatStatus() {
+      const indicator = document.getElementById('chat-status-indicator');
+      if (!indicator) return;
+      if (window.chatbot.apiKey) {
+        indicator.innerHTML = '● DeepSeek V3 en Vivo (Activo)';
+        indicator.style.color = '#38bdf8';
+      } else {
+        indicator.innerHTML = '● Motor Local COOPAANP (Activo)';
+        indicator.style.color = '#4ade80';
+      }
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    // =========================================================================
+    // SLIDERS Y ACTUALIZACIÓN REACTIVA DE TELEMETRÍA
+    // =========================================================================
+    function updateGrainMoistureSlider(val) {
+      document.getElementById('slider-grain-lbl').textContent = `${val}%`;
+      window.telemetry.updateMetric('grainMoisture', val);
+      updateTelemetryDom();
+    }
+
+    function updatePhSlider(val) {
+      document.getElementById('slider-ph-lbl').textContent = `${val} pH`;
+      window.telemetry.updateMetric('fermentationPh', val);
+      updateTelemetryDom();
+    }
+
+    function updateRadSlider(val) {
+      document.getElementById('slider-rad-lbl').textContent = `${val} W/m²`;
+      window.telemetry.updateMetric('solarRadiation', val);
+      updateTelemetryDom();
+    }
+
+    function updateTelemetryDom() {
+      const s = window.telemetry.state;
+      const elTemp = document.getElementById('val-temp');
+      const elHum = document.getElementById('val-hum');
+      const elPh = document.getElementById('val-ph');
+      const elGrain = document.getElementById('val-grain');
+      const elRad = document.getElementById('val-rad');
+      const elSig = document.getElementById('val-sig');
+      const elNonce = document.getElementById('val-nonce');
+      const elDrift = document.getElementById('val-drift');
+
+      if (elTemp) elTemp.innerHTML = `${s.ambientTemp}<span class="stat-unit">°C</span>`;
+      if (elHum) elHum.innerHTML = `${s.humidityRh}<span class="stat-unit">%</span>`;
+      if (elPh) elPh.innerHTML = `${s.fermentationPh}<span class="stat-unit">pH</span>`;
+      if (elGrain) elGrain.innerHTML = `${s.grainMoisture}<span class="stat-unit">%</span>`;
+      if (elRad) elRad.innerHTML = `${s.solarRadiation}<span class="stat-unit">W/m²</span>`;
+      if (elSig) elSig.textContent = s.lastSignature;
+      if (elNonce) elNonce.textContent = s.lastNonce;
+      if (elDrift) elDrift.textContent = `${s.driftSeconds}s`;
+    }
+
+    function cycleWeatherPreset() {
+      const presets = ['mist', 'sunny', 'rain', 'night'];
+      const cur = window.telemetry.weatherPreset;
+      const next = presets[(presets.indexOf(cur) + 1) % presets.length];
+      window.telemetry.setWeatherPreset(next);
+
+      const labels = {
+        mist: 'Clima: Niebla de Páramo',
+        sunny: 'Clima: Mediodía Soleado',
+        rain: 'Clima: Lluvia Fina Andina',
+        night: 'Clima: Noche Helada'
+      };
+      document.getElementById('txt-weather-btn').textContent = labels[next];
+      if (window.mapa3D) window.mapa3D.setWeatherPreset(next);
+      updateTelemetryDom();
+    }
+
+    function toggleAutoRotate() {
+      const active = window.mapa3D ? window.mapa3D.toggleAutoRotate() : false;
+      document.getElementById('btn-autorotate').classList.toggle('active', active);
+    }
+
+    // =========================================================================
+    // CHATBOT "APU PÁRAMO AI"
+    // =========================================================================
+    function toggleChatbot() {
+      const win = document.getElementById('chatbot-ui');
+      win.classList.toggle('open');
+      if (win.classList.contains('open')) {
+        renderChatMessages();
+        updateChatStatus();
+      }
+    }
+
+    function renderChatMessages() {
+      const cont = document.getElementById('chat-messages-container');
+      cont.innerHTML = window.chatbot.messages.map(m => `
+        <div class="chat-msg ${m.role}">
+          ${m.content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}
+        </div>
+      `).join('');
+      cont.scrollTop = cont.scrollHeight;
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chat-user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      window.chatbot.messages.push({ role: 'user', content: text });
+      renderChatMessages();
+
+      // Indicador de escribiendo
+      const cont = document.getElementById('chat-messages-container');
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'chat-msg assistant';
+      typingDiv.id = 'chat-typing-indicator';
+      typingDiv.innerHTML = '<em>Apu Páramo está pensando...</em>';
+      cont.appendChild(typingDiv);
+      cont.scrollTop = cont.scrollHeight;
+
+      // Obtener respuesta
+      const reply = await window.chatbot.sendMessage(text);
+      const typingEl = document.getElementById('chat-typing-indicator');
+      if (typingEl) typingEl.remove();
+
+      renderChatMessages();
+    }
+
+    function handleChatKeyDown(e) {
+      if (e.key === 'Enter') sendChatMessage();
     }
 
     // Dibujo del Radar de Catación SCA en Canvas 2D
@@ -999,14 +1387,13 @@
       const c = document.getElementById('radar-canvas');
       if (!c) return;
       const rCtx = c.getContext('2d');
-      const cx = 120, cy = 110, radius = 80;
+      const cx = 120, cy = 110, radius = 75;
       rCtx.clearRect(0, 0, 240, 220);
 
       const labels = ['Fragancia', 'Sabor', 'Posgusto', 'Acidez', 'Cuerpo', 'Balance', 'Uniformidad', 'Taza Limpia', 'Dulzor', 'General'];
       const values = [8.75, 8.80, 8.70, 8.85, 8.65, 8.75, 10.0, 10.0, 9.00, 8.75];
       const count = labels.length;
 
-      // Círculos concéntricos
       for (let level = 1; level <= 4; level++) {
         rCtx.beginPath();
         for (let a = 0; a < count; a++) {
@@ -1017,41 +1404,31 @@
           if (a === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y);
         }
         rCtx.closePath();
-        rCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        rCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
         rCtx.stroke();
       }
 
-      // Ejes y Etiquetas
       rCtx.font = '9px sans-serif';
       rCtx.fillStyle = '#94a3b8';
       rCtx.textAlign = 'center';
       for (let a = 0; a < count; a++) {
         const angle = (Math.PI * 2 / count) * a - Math.PI / 2;
-        const x = cx + Math.cos(angle) * radius;
-        const y = cy + Math.sin(angle) * radius;
-        rCtx.beginPath();
-        rCtx.moveTo(cx, cy);
-        rCtx.lineTo(x, y);
-        rCtx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-        rCtx.stroke();
-
         const lx = cx + Math.cos(angle) * (radius + 14);
         const ly = cy + Math.sin(angle) * (radius + 14);
-        rCtx.fillText(labels[a].substring(0, 5), lx, ly + 3);
+        rCtx.fillText(labels[a].substring(0, 4), lx, ly + 3);
       }
 
-      // Polígono de valores de cata
       rCtx.beginPath();
       for (let a = 0; a < count; a++) {
         const angle = (Math.PI * 2 / count) * a - Math.PI / 2;
-        const normalized = (values[a] - 6) / 4; // Mapeo de 6.0-10.0 a 0-1
+        const normalized = (values[a] - 6) / 4;
         const r = radius * Math.max(0.2, normalized);
         const x = cx + Math.cos(angle) * r;
         const y = cy + Math.sin(angle) * r;
         if (a === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y);
       }
       rCtx.closePath();
-      rCtx.fillStyle = 'rgba(212, 163, 115, 0.35)';
+      rCtx.fillStyle = 'rgba(212, 163, 115, 0.4)';
       rCtx.fill();
       rCtx.strokeStyle = '#d4a373';
       rCtx.lineWidth = 2;
