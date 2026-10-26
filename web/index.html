@@ -10,7 +10,7 @@
     Genera uno gratis en https://account.mapbox.com/access-tokens/
     Alternativa para pruebas locales: abrir la app con ?mapbox_token=pk.eyJ1...
   -->
-  <meta name="mapbox-access-token" content="">
+  <meta name="mapbox-access-token" content="TU_TOKEN_AQUI">
 
   <link rel="stylesheet" href="css/styles.css">
   <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
@@ -19,13 +19,15 @@
 <body>
 
   <!-- Contenedor del Gemelo Digital 3D (Mapbox GL JS + PostGIS) -->
-  <div id="map-container" role="region" aria-label="Mapa 3D del terroir de COOPAANP">
-    <div class="map-status map-status--loading" id="map-status" role="status" aria-live="polite">
-      <div class="map-status__icon"><span class="map-status__spinner" aria-hidden="true"></span></div>
-      <div class="map-status__copy">
-        <strong>Inicializando gemelo digital…</strong>
-        <span>Mapbox GL JS 3D + PostGIS</span>
-      </div>
+  <!-- Debe permanecer vacío: Mapbox advierte si el contenedor ya tiene hijos. -->
+  <div id="map-container" role="region" aria-label="Mapa 3D del terroir de COOPAANP"></div>
+
+  <!-- Overlay de estado del mapa, fuera de #map-container para no contaminar el contenedor de Mapbox. -->
+  <div class="map-status map-status--loading" id="map-status" role="status" aria-live="polite">
+    <div class="map-status__icon"><span class="map-status__spinner" aria-hidden="true"></span></div>
+    <div class="map-status__copy">
+      <strong>Inicializando gemelo digital…</strong>
+      <span>Mapbox GL JS 3D + PostGIS</span>
     </div>
   </div>
 

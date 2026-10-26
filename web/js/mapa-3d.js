@@ -420,6 +420,15 @@
         maxzoom: 14
       });
 
+      // Fuente independiente para el hillshade: Mapbox no permite compartir
+      // una misma fuente raster-dem entre el terreno y la capa hillshade.
+      this.map.addSource('coopaanp-dem-hillshade', {
+        type: 'raster-dem',
+        url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+        tileSize: 512,
+        maxzoom: 14
+      });
+
       this.map.setTerrain({ source: 'coopaanp-dem', exaggeration: 1.25 });
 
       const styleLayers = (this.map.getStyle() && this.map.getStyle().layers) || [];
@@ -430,7 +439,7 @@
         {
           id: 'coopaanp-hillshade',
           type: 'hillshade',
-          source: 'coopaanp-dem',
+          source: 'coopaanp-dem-hillshade',
           paint: {
             'hillshade-exaggeration': 0.45,
             'hillshade-shadow-color': 'rgba(0, 0, 0, 0.65)',
