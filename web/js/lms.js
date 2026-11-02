@@ -350,3 +350,5 @@ class LmsEngine {
 }
 
 window.lms = new LmsEngine();
+// Exportación global para el renderizado de cursos de la SPA.
+window.LMS_TRACKS = LMS_TRACKS;

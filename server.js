@@ -5,6 +5,7 @@
  * - Sirve la SPA y los assets de web/
  * - Proxy seguro para DeepSeek AI (/api/chat)
  * - Endpoint espacial PostGIS (/api/parcelas-geojson)
+ * - Preflight del estado de teselas satelitales Mapbox (/api/mapbox-satellite-status)
  * - Headers de seguridad (CSP, X-Content-Type-Options, X-Frame-Options)
  *
  * Variables de entorno:
@@ -177,6 +178,69 @@ async function handleParcelasGeojson(res) {
 }
 
 // ---------------------------------------------------------------------------
+// Preflight de teselas satelitales de Mapbox
+// ---------------------------------------------------------------------------
+
+let satelliteStatusCache = { at: 0, available: null, status: null };
+
+function getMapboxPublicToken() {
+  try {
+    const html = fs.readFileSync(path.join(WEB_DIR, 'index.html'), 'utf8');
+    const match = html.match(/<meta\s+name="mapbox-access-token"\s+content="([^"]+)"/i);
+    return match ? match[1].trim() : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function sendSatelliteStatus(res, payload) {
+  res.writeHead(200, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  });
+  res.end(JSON.stringify(payload));
+}
+
+/**
+ * Comprueba una tesela representativa desde el servidor. Así el navegador no
+ * dispara decenas de 429 cuando Mapbox limita temporalmente la cuota ráster.
+ * Si no hay certeza (sin token o sin red), se devuelve available:true para no
+ * forzar el respaldo innecesariamente.
+ */
+function handleSatelliteStatus(res) {
+  const now = Date.now();
+  const ttl = satelliteStatusCache.available === false ? 300000 : 120000;
+  if (satelliteStatusCache.available !== null && now - satelliteStatusCache.at < ttl) {
+    sendSatelliteStatus(res, {
+      available: satelliteStatusCache.available,
+      status: satelliteStatusCache.status,
+      cached: true
+    });
+    return;
+  }
+
+  const token = getMapboxPublicToken();
+  if (!token) {
+    sendSatelliteStatus(res, { available: true, status: null, reason: 'token-not-found' });
+    return;
+  }
+
+  const tileUrl =
+    'https://api.mapbox.com/v4/mapbox.satellite/14/4563/8417.webp?access_token=' + encodeURIComponent(token);
+  const request = https.get(tileUrl, { timeout: 6000 }, (apiRes) => {
+    apiRes.resume();
+    const available = apiRes.statusCode === 200;
+    satelliteStatusCache = { at: Date.now(), available, status: apiRes.statusCode };
+    sendSatelliteStatus(res, { available, status: apiRes.statusCode, cached: false });
+  });
+
+  request.on('timeout', () => request.destroy(new Error('timeout')));
+  request.on('error', () => {
+    sendSatelliteStatus(res, { available: true, status: null, reason: 'unreachable' });
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Servidor HTTP
 // ---------------------------------------------------------------------------
 
@@ -186,6 +250,13 @@ const server = http.createServer((req, res) => {
   // Endpoint espacial: PostgreSQL devuelve la FeatureCollection ya serializada
   if (req.method === 'GET' && safeUrl === '/api/parcelas-geojson') {
     handleParcelasGeojson(res);
+    return;
+  }
+
+  // Preflight de cuota satelital: el navegador decide si usar Mapbox Satellite
+  // o el respaldo diurno sin generar errores 429 visibles.
+  if (req.method === 'GET' && safeUrl === '/api/mapbox-satellite-status') {
+    handleSatelliteStatus(res);
     return;
   }
 

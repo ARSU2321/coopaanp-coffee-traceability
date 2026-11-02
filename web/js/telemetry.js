@@ -6,7 +6,7 @@
 class TelemetryEngine {
   constructor() {
     this.currentNode = 'DEV-PAC-PARAMO-001';
-    this.weatherPreset = 'mist'; // 'mist', 'sunny', 'rain', 'night'
+    this.weatherPreset = 'sunny'; // 'sunny', 'mist', 'rain', 'night'
     this.autoOscillate = true;
     this.listeners = [];
 

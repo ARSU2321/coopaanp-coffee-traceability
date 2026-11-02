@@ -13,6 +13,7 @@ const POINTS_OF_INTEREST = [
     altitude: '2,165 m.s.n.m.',
     coords: { lat: -4.9528, lng: -79.7188, latStr: '04°57\'10.1"S', lngStr: '79°43\'07.7"W' },
     summary: 'Control de secado lento en camas elevadas y pesaje electrónico certificado para exportación.',
+    panoImage: 'img/360/camas-360.jpg',
     photos: [
       {
         title: 'Pesaje Digital y Rotulado de Sacos en Acopio',
@@ -78,6 +79,7 @@ const POINTS_OF_INTEREST = [
     altitude: '2,140 m.s.n.m.',
     coords: { lat: -4.9515, lng: -79.7202, latStr: '04°57\'05.4"S', lngStr: '79°43\'12.7"W' },
     summary: 'Despulpado ecológico con consumo mínimo de agua y fermentación anaeróbica controlada en biorreactores.',
+    panoImage: 'img/360/germinador-360.jpg',
     photos: [
       {
         title: 'Zanjas de Infiltración y Manejo de Laderas',
@@ -142,6 +144,7 @@ const POINTS_OF_INTEREST = [
     altitude: '2,210 m.s.n.m.',
     coords: { lat: -4.9532, lng: -79.7215, latStr: '04°57\'11.5"S', lngStr: '79°43\'17.4"W' },
     summary: 'Recolección grano a grano de cerezas 100% maduras bajo dosel de especies nativas de páramo.',
+    panoImage: 'img/360/cosecha-360.jpg',
     photos: [
       {
         title: 'Cafetal Geisha en Plena Cosecha',
@@ -200,6 +203,7 @@ const POINTS_OF_INTEREST = [
     altitude: '2,350 m.s.n.m.',
     coords: { lat: -4.9490, lng: -79.7160, latStr: '04°56\'56.4"S', lngStr: '79°42\'57.6"W' },
     summary: 'Monitoreo ambiental en alta montaña y faena comunitaria de conservación de laderas.',
+    panoImage: 'img/360/faena-360.jpg',
     photos: [
       {
         title: 'Jóvenes Agrónomos en Vivero de Altura',
@@ -258,6 +262,7 @@ const POINTS_OF_INTEREST = [
     altitude: '2,110 m.s.n.m.',
     coords: { lat: -4.9505, lng: -79.7230, latStr: '04°57\'01.8"S', lngStr: '79°43\'22.8"W' },
     summary: 'Laboratorio oficial de análisis físico y organoléptico certificado bajo estándares internacionales SCA.',
+    panoImage: null,
     photos: [
       {
         title: 'Evaluación Sensorial con Rueda SCA',
@@ -314,6 +319,7 @@ const POINTS_OF_INTEREST = [
     altitude: '2,280 m.s.n.m.',
     coords: { lat: -4.9475, lng: -79.7180, latStr: '04°56\'51.0"S', lngStr: '79°43\'04.8"W' },
     summary: 'Centro de germinación y propagación de especies autóctonas de páramo para agroforestería y enriquecimiento de cuencas.',
+    panoImage: 'img/360/vivero-360.jpg',
     photos: [
       {
         title: 'Vivero Tecnificado de Plantones de Café',

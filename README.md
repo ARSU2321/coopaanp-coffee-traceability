@@ -14,7 +14,7 @@
 
 La plataforma digital de **COOPAANP** integra tecnologías 4.0 para transformar la cadena de valor del café de especialidad de alta montaña en la sierra piurana:
 - **Ecosistema & Terroir:** **85 hectáreas orgánicas** en **Pacaipampa y Shilcaya** (Piura, Perú) entre los **2,150 y 3,120 m.s.n.m.** en la cuenca de recarga del Río Quiroz. Coordenadas reales: `-4.9518° S, -79.7194° W`.
-- **Gemelo Digital 3D (Mapbox GL JS + PostGIS):** Mapa cartográfico real con terreno 3D (`raster-dem`), capa de cielo, hillshade y polígonos de parcelas consultados en vivo desde `coopaanp_trace.farm_plots`. Centro en Pacaipampa, Piura (`-79.7194, -4.9518`) con pitch de 65°.
+- **Gemelo Digital 3D (Mapbox GL JS + PostGIS):** Mapa satelital 3D por defecto (`satellite-streets-v12`) con terreno (`raster-dem` de Mapbox Terrain), capa de cielo, hillshade y polígonos de parcelas consultados en vivo desde `coopaanp_trace.farm_plots`. Centro en Pacaipampa, Piura (`-79.7194, -4.9518`) con pitch de 62°.
 - **Puntos de Proceso & Fotografías:** Inspección detallada con galerías fotográficas en alta resolución, protocolos paso a paso e informes técnicos para:
   1. *Secado Solar (Camas Africanas / Marquesinas)*: Humedad al 11.2%, actividad de agua $a_w = 0.58$, volteos horarios.
   2. *Beneficio Húmedo & Fermentación Anaeróbica*: Biorreactores sellados inox, curva cinética de descenso de pH a 4.15 en 36h, huella hídrica < 3.2 L/kg.

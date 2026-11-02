@@ -210,3 +210,6 @@ const SURROUNDING_PARCELS = [
     }
   }
 ];
+
+// Exportación global para las vistas de la SPA (scripts clásicos).
+window.SURROUNDING_PARCELS = SURROUNDING_PARCELS;

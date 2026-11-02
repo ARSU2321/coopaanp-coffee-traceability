@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="css/styles.css">
   <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
   <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 </head>
 <body>
 
@@ -45,32 +47,65 @@
       <span class="badge-pill" style="border-color:#38bdf8; color:#38bdf8; background:rgba(56,189,248,0.15);" id="txt-eudr-badge">EUDR Cero Deforestación</span>
     </div>
 
-    <div class="controls-glass">
-      <button class="btn-action" id="btn-weather" onclick="cycleWeatherPreset()" title="Cambiar condiciones climáticas del páramo">
-        <span>⛅</span> <span id="txt-weather-btn">Clima: Niebla de Páramo</span>
+    <div class="map-toolbar" id="map-toolbar" role="toolbar" aria-label="Herramientas del mapa">
+      <button class="tool-btn" id="btn-weather" type="button" onclick="cycleWeatherPreset()" title="Cambiar condiciones climáticas" aria-label="Cambiar clima">
+        <span class="tool-btn__icon" id="ico-weather" aria-hidden="true">☀️</span>
+        <span class="tool-btn__label" id="txt-weather-btn">Clima</span>
       </button>
 
-      <button class="btn-action" onclick="window.mapa3D.setTopView()" title="Alternar entre vista cenital y perspectiva 3D">
-        <span>🗺️</span> <span id="txt-view-btn">Mapa 2D</span>
+      <button class="tool-btn" id="btn-2d" type="button" onclick="window.mapa3D.set2DView()" title="Vista 2D ligera (Relieve desactivado)" aria-label="Vista 2D ligera">
+        <span class="tool-btn__icon" aria-hidden="true">🗺️</span>
+        <span class="tool-btn__label">2D</span>
       </button>
 
-      <button class="btn-action" onclick="toggleAutoRotate()" id="btn-autorotate" title="Activar rotación continua">
-        <span>🔄</span> <span id="txt-autorotate">Giro 3D</span>
+      <button class="tool-btn" id="btn-immersive" type="button" aria-pressed="false" title="Activar relieve 3D y texturas de alta resolución" aria-label="Vista inmersiva">
+        <span class="tool-btn__icon" aria-hidden="true" data-immersive-icon>🚁</span>
+        <span class="tool-btn__label" data-immersive-label>Inmersiva</span>
       </button>
 
-      <button class="btn-action" onclick="window.mapa3D.resetView()" title="Restablecer posición de cámara">
-        <span>🎯</span> <span>Centrar</span>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+
+      <button class="tool-btn" id="btn-autorotate" type="button" onclick="toggleAutoRotate()" title="Rotación continua 360°" aria-label="Rotación continua">
+        <span class="tool-btn__icon" aria-hidden="true">🔄</span>
+        <span class="tool-btn__label">Giro</span>
       </button>
 
-      <button class="btn-action" style="border-color:#d4a373; color:#d4a373;" onclick="openDeepSeekKeyModal()" title="Configurar API Key de DeepSeek">
-        <span>🔑</span> <span>DeepSeek API</span>
+      <button class="tool-btn" type="button" onclick="window.mapa3D.resetView()" title="Centrar terroir de Pacaipampa" aria-label="Centrar vista">
+        <span class="tool-btn__icon" aria-hidden="true">🎯</span>
+        <span class="tool-btn__label">Centrar</span>
+      </button>
+
+      <span class="toolbar-divider" aria-hidden="true"></span>
+
+      <button class="tool-btn tool-btn--accent" type="button" onclick="openDeepSeekKeyModal()" title="Configurar API Key de DeepSeek AI" aria-label="Configurar DeepSeek API">
+        <span class="tool-btn__icon" aria-hidden="true">🤖</span>
+        <span class="tool-btn__label">IA</span>
+      </button>
+
+      <span class="toolbar-divider" aria-hidden="true"></span>
+
+      <button class="tool-btn tool-btn--ghost" id="btn-toggle-left" type="button" onclick="togglePanel('left')" title="Mostrar u ocultar módulos" aria-label="Mostrar u ocultar módulos" aria-pressed="true" aria-controls="sidebar">
+        <span class="tool-btn__icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </span>
+        <span class="tool-btn__label">Módulos</span>
+      </button>
+
+      <button class="tool-btn tool-btn--ghost" id="btn-toggle-right" type="button" onclick="togglePanel('right')" title="Mostrar u ocultar panel Terroir" aria-label="Mostrar u ocultar panel Terroir" aria-pressed="true" aria-controls="detail-panel">
+        <span class="tool-btn__icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </span>
+        <span class="tool-btn__label">Terroir</span>
       </button>
     </div>
   </header>
 
   <!-- Barra Lateral Izquierda de Navegación -->
-  <nav class="sidebar">
-    <div class="sidebar-title">Módulos de la Plataforma</div>
+  <nav class="sidebar" id="sidebar" aria-label="Módulos de la plataforma">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Módulos de la Plataforma</div>
+      <button class="panel-collapse-btn" onclick="togglePanel('left')" title="Ocultar módulos (Colapsar)" aria-label="Colapsar panel de módulos">‹</button>
+    </div>
     <div class="nav-item active" onclick="switchView('overview')" id="nav-overview">
       <span class="nav-icon">🏔️</span> <span>Páramo & Terroir 3D</span>
     </div>
@@ -100,6 +135,17 @@
     </div>
   </nav>
 
+  <!-- Pestañas flotantes para reabrir paneles cuando están colapsados -->
+  <button class="edge-panel-tab edge-panel-tab--left" id="tab-reopen-left" onclick="togglePanel('left')" title="Expandir panel de módulos" aria-label="Expandir módulos">
+    <span class="edge-tab-icon">☰</span>
+    <span class="edge-tab-label">Módulos</span>
+  </button>
+
+  <button class="edge-panel-tab edge-panel-tab--right" id="tab-reopen-right" onclick="togglePanel('right')" title="Expandir panel Terroir" aria-label="Expandir Terroir">
+    <span class="edge-tab-icon">ℹ️</span>
+    <span class="edge-tab-label">Terroir</span>
+  </button>
+
   <!-- Panel Lateral Derecho de Detalle Dinámico -->
   <aside class="detail-card" id="detail-panel">
     <!-- El contenido se inyecta dinámicamente con JavaScript -->
@@ -120,6 +166,14 @@
       <div class="modal-body" id="modal-poi-body">
         <!-- Contenido inyectado dinámicamente -->
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Visor Inmersivo 360° con panoramas equirectangulares locales (Pannellum) -->
+  <div class="modal-backdrop" id="modal-360" style="display: none;" role="dialog" aria-modal="true" aria-label="Visor inmersivo 360°" aria-hidden="true">
+    <div class="modal-360__stage">
+      <div id="panorama-viewer" style="width: 100%; height: 100%;"></div>
+      <button type="button" class="modal-360__close" id="btn-close-360">❌ Volver al Mapa 3D</button>
     </div>
   </div>
 
@@ -261,18 +315,172 @@
     window.mapa3D = new CoopaanpMap('map-container', {
       center: [-79.7194, -4.9518],
       zoom: 14.6,
-      pitch: 65,
+      pitch: 62,
       bearing: -18
     });
 
     let currentView = 'overview';
+    let viewRenderToken = 0;
+
+    const VIEW_LABELS = {
+      overview: 'Páramo & Terroir',
+      parcels: 'Parcelas & Cultivos',
+      gallery: 'Fototeca de Campo',
+      telemetry: 'Telemetría IoT',
+      cupping: 'Cata SCA',
+      lms: 'LMS Capacitación',
+      fintech: 'Fintech Cosecha Segura',
+      gs1: 'GS1 Digital Link'
+    };
+
+    function panelSkeleton(label) {
+      return `<div class="panel-skeleton" role="status" aria-live="polite" aria-busy="true">
+        <div class="panel-skeleton__head">
+          <span class="skeleton-line skeleton-line--lg"></span>
+          <span class="skeleton-pill"></span>
+        </div>
+        <span class="skeleton-line skeleton-line--sm"></span>
+        <div class="skeleton-grid">
+          <span class="skeleton-box"></span>
+          <span class="skeleton-box"></span>
+          <span class="skeleton-box"></span>
+          <span class="skeleton-box"></span>
+        </div>
+        <span class="skeleton-block"></span>
+        <span class="skeleton-block skeleton-block--short"></span>
+        <div class="panel-skeleton__status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Cargando ${label}…</span>
+        </div>
+      </div>`;
+    }
+
+    // Estado efectivo de los paneles. `null` significa "sin decisión en esta
+    // sesión": se usa la preferencia guardada y, en móvil, el panel Terroir
+    // arranca colapsado para no tapar la navegación de módulos.
+    const panelState = { left: null, right: null };
+
+    function isCompactViewport() {
+      return window.matchMedia('(max-width: 720px)').matches;
+    }
+
+    function readStoredPanel(side) {
+      const key = side === 'left' ? 'coopaanp_panel_left' : 'coopaanp_panel_right';
+      try {
+        const value = localStorage.getItem(key);
+        if (value === 'collapsed') return true;
+        if (value === 'open') return false;
+      } catch (err) {
+        /* localStorage puede estar bloqueado */
+      }
+      return null;
+    }
+
+    function isPanelCollapsed(side) {
+      if (panelState[side] !== null) return panelState[side];
+      const stored = readStoredPanel(side);
+      if (stored !== null) return stored;
+      return isCompactViewport() ? side === 'right' : false;
+    }
+
+    function applyPanelState() {
+      let left = isPanelCollapsed('left');
+      let right = isPanelCollapsed('right');
+
+      // En pantallas estrechas ambos paneles se superponen: se mantiene
+      // visible el de módulos y se colapsa Terroir hasta que el usuario lo abra.
+      if (isCompactViewport() && !left && !right) {
+        right = true;
+        panelState.right = true;
+      }
+
+      document.body.classList.toggle('panel-left-collapsed', left);
+      document.body.classList.toggle('panel-right-collapsed', right);
+
+      const leftBtn = document.getElementById('btn-toggle-left');
+      const rightBtn = document.getElementById('btn-toggle-right');
+      if (leftBtn) {
+        leftBtn.setAttribute('aria-pressed', String(!left));
+        leftBtn.title = left ? 'Mostrar módulos' : 'Ocultar módulos';
+        leftBtn.classList.toggle('is-off', left);
+      }
+      if (rightBtn) {
+        rightBtn.setAttribute('aria-pressed', String(!right));
+        rightBtn.title = right ? 'Mostrar panel Terroir' : 'Ocultar panel Terroir';
+        rightBtn.classList.toggle('is-off', right);
+      }
+
+      const tabLeft = document.getElementById('tab-reopen-left');
+      const tabRight = document.getElementById('tab-reopen-right');
+      if (tabLeft) tabLeft.classList.toggle('visible', left);
+      if (tabRight) tabRight.classList.toggle('visible', right);
+    }
+
+    function togglePanel(side) {
+      const key = side === 'left' ? 'coopaanp_panel_left' : 'coopaanp_panel_right';
+      const collapsed = !isPanelCollapsed(side);
+      panelState[side] = collapsed;
+
+      // En móvil sólo puede haber un panel abierto a la vez.
+      if (!collapsed && isCompactViewport()) {
+        panelState[side === 'left' ? 'right' : 'left'] = true;
+      }
+
+      try {
+        localStorage.setItem(key, collapsed ? 'collapsed' : 'open');
+      } catch (err) {
+        /* Se conserva el estado en memoria durante la sesión. */
+      }
+      applyPanelState();
+    }
+
+    // Al cambiar entre móvil y escritorio se recalcula la exclusividad y se
+    // vuelve a respetar la preferencia guardada por el usuario.
+    let panelResizeFrame = null;
+    let panelWasCompact = isCompactViewport();
+    window.addEventListener('resize', () => {
+      if (panelResizeFrame !== null) return;
+      panelResizeFrame = window.requestAnimationFrame(() => {
+        panelResizeFrame = null;
+        const compact = isCompactViewport();
+        if (compact !== panelWasCompact) {
+          panelWasCompact = compact;
+          panelState.left = null;
+          panelState.right = null;
+        }
+        applyPanelState();
+      });
+    });
 
     function switchView(viewId) {
       currentView = viewId;
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
       const activeNav = document.getElementById(`nav-${viewId}`);
       if (activeNav) activeNav.classList.add('active');
-      renderCurrentView();
+
+      const panel = document.getElementById('detail-panel');
+      const token = ++viewRenderToken;
+
+      // Estado de carga skeleton en el panel lateral
+      if (panel) {
+        panel.innerHTML = panelSkeleton(VIEW_LABELS[viewId] || 'Páramo & Terroir');
+      }
+
+      const activation = window.mapa3D && typeof window.mapa3D.setActiveModule === 'function'
+        ? window.mapa3D.setActiveModule(viewId)
+        : Promise.resolve();
+
+      // Mínimo de tiempo visible para apreciar la transición fluida con el skeleton
+      const minDelay = 180;
+
+      Promise.all([
+        Promise.resolve(activation).catch(() => null),
+        new Promise(resolve => setTimeout(resolve, minDelay))
+      ]).then(() => {
+        if (token !== viewRenderToken) return;
+        renderCurrentView();
+        if (panel) panel.scrollTop = 0;
+      });
     }
 
     // Renderizado dinámico del panel lateral según la vista seleccionada
@@ -287,7 +495,10 @@
               <h2>Terroir Pacaipampa & Shilcaya</h2>
               <span>Coordenadas Reales: -4.9518° S, -79.7194° W • 2,150 msnm</span>
             </div>
-            <span class="badge-pill">SCA 87.5 pts</span>
+            <div class="card-header-actions">
+              <span class="badge-pill">SCA 87.5 pts</span>
+              <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel Terroir (Colapsar)" aria-label="Colapsar panel">›</button>
+            </div>
           </div>
 
           <div class="stat-grid">
@@ -361,7 +572,10 @@
               <h2>Parcelas Vecinas & Cultivos</h2>
               <span>Comunidad Campesina de Shilcaya & Pacaipampa</span>
             </div>
-            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">6 Zonas Mapeadas</span>
+            <div class="card-header-actions">
+              <span class="badge-pill" style="border-color:#10b981; color:#10b981;">6 Zonas Mapeadas</span>
+              <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
+            </div>
           </div>
           <p style="font-size:11px; color:var(--text-muted); margin-bottom:12px;">
             Mapeo satelital y agronómico de las parcelas de los socios para conocer con precisión los cultivos sembrados, variedades y áreas de amortiguamiento ecológico.
@@ -399,7 +613,10 @@
               <h2>Fototeca & Evidencias Reales</h2>
               <span>19 Fotografías Auténticas de COOPAANP (Carpeta /img/)</span>
             </div>
-            <span class="badge-pill" style="border-color:#d4a373; color:#d4a373;">19 Evidencias</span>
+            <div class="card-header-actions">
+              <span class="badge-pill" style="border-color:#d4a373; color:#d4a373;">19 Evidencias</span>
+              <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
+            </div>
           </div>
           <p style="font-size:11px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
             Registro fotográfico de campo que respalda la trazabilidad de la cooperativa: catación sensorial SCA, análisis físico de granos, germinadores de bambú, viveros tecnificados, faenas comunitarias en laderas andinas, pesaje de sacos en acopio y presencia en FICAFE.
@@ -415,7 +632,10 @@
               <h2>Telemetría IoT en Tiempo Real</h2>
               <span>Nodo Activo: ${window.telemetry.currentNode}</span>
             </div>
-            <span class="badge-pill" style="border-color:#10b981; color:#10b981;" id="pill-telemetry-status">LoRaWAN Cifrado</span>
+            <div class="card-header-actions">
+              <span class="badge-pill" style="border-color:#10b981; color:#10b981;" id="pill-telemetry-status">LoRaWAN Cifrado</span>
+              <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
+            </div>
           </div>
 
           <div class="stat-grid">
@@ -487,7 +707,10 @@
               <h2>Perfil de Cata SCA & IA Scoring</h2>
               <span>Lote: LOT-2026-PAC-SHIL-088</span>
             </div>
-            <span class="badge-pill" style="background:rgba(212,163,115,0.2); border-color:#d4a373; color:#d4a373;">Score: 87.50</span>
+            <div class="card-header-actions">
+              <span class="badge-pill" style="background:rgba(212,163,115,0.2); border-color:#d4a373; color:#d4a373;">Score: 87.50</span>
+              <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
+            </div>
           </div>
 
           <div style="display:flex; justify-content:center; margin:10px 0;">
@@ -544,7 +767,10 @@
               <h2>LMS Capacitación COOPAANP</h2>
               <span>Fortalecimiento Comercial, Financiero y Digital</span>
             </div>
-            <span class="badge-pill" style="border-color:#a855f7; color:#a855f7;">Acceso Seguro</span>
+            <div class="card-header-actions">
+              <span class="badge-pill" style="border-color:#a855f7; color:#a855f7;">Acceso Seguro</span>
+              <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
+            </div>
           </div>
 
           <p style="font-size:11px; color:var(--text-muted); line-height:1.5; margin-bottom:14px;">
@@ -632,7 +858,10 @@
             <h2>${user.avatar} ${user.name}</h2>
             <span>${user.role}</span>
           </div>
-          <button class="btn-secondary" style="padding:4px 8px; font-size:10px;" onclick="logoutLms()">Cerrar Sesión</button>
+          <div class="card-header-actions">
+            <button class="btn-secondary" style="padding:4px 8px; font-size:10px;" onclick="logoutLms()">Cerrar Sesión</button>
+            <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
+          </div>
         </div>
 
         <div class="stat-grid">
@@ -699,7 +928,10 @@
             <h2>Fintech COOPAANP: Crédito Cosecha</h2>
             <span>Microcréditos Verdes & Adelanto de Cosecha</span>
           </div>
-          <span class="badge-pill" style="border-color:#10b981; color:#10b981;">0.95% Mensual</span>
+          <div class="card-header-actions">
+            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">0.95% Mensual</span>
+            <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
+          </div>
         </div>
 
         <!-- Tarjeta de Agro-Score de Confianza -->
@@ -825,7 +1057,10 @@
             <h2>GS1 2D Digital Link & EPCIS 2.0</h2>
             <span>Lote: ${d.lotNumber}</span>
           </div>
-          <span class="badge-pill" style="border-color:#10b981; color:#10b981;">Inmutable SHA-256</span>
+          <div class="card-header-actions">
+            <span class="badge-pill" style="border-color:#10b981; color:#10b981;">Inmutable SHA-256</span>
+            <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
+          </div>
         </div>
 
         <!-- Tarjeta QR Interactivo -->
@@ -1317,19 +1552,30 @@
       window.telemetry.setWeatherPreset(next);
 
       const labels = {
-        mist: 'Clima: Niebla de Páramo',
-        sunny: 'Clima: Mediodía Soleado',
-        rain: 'Clima: Lluvia Fina Andina',
-        night: 'Clima: Noche Helada'
+        mist: { icon: '🌫️', short: 'Niebla', full: 'Niebla de Páramo' },
+        sunny: { icon: '☀️', short: 'Soleado', full: 'Día Soleado' },
+        rain: { icon: '🌧️', short: 'Lluvia', full: 'Lluvia Fina Andina' },
+        night: { icon: '🌙', short: 'Noche', full: 'Noche Helada' }
       };
-      document.getElementById('txt-weather-btn').textContent = labels[next];
+      const meta = labels[next];
+      const icon = document.getElementById('ico-weather');
+      const label = document.getElementById('txt-weather-btn');
+      const button = document.getElementById('btn-weather');
+      if (icon) icon.textContent = meta.icon;
+      if (label) label.textContent = meta.short;
+      if (button) button.title = 'Clima: ' + meta.full;
       if (window.mapa3D) window.mapa3D.setWeatherPreset(next);
       updateTelemetryDom();
     }
 
     function toggleAutoRotate() {
       const active = window.mapa3D ? window.mapa3D.toggleAutoRotate() : false;
-      document.getElementById('btn-autorotate').classList.toggle('active', active);
+      const button = document.getElementById('btn-autorotate');
+      if (button) {
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+        button.title = active ? 'Detener rotación continua' : 'Activar rotación continua';
+      }
     }
 
     // =========================================================================
@@ -1438,6 +1684,7 @@
     }
 
     // Inicializar con la vista overview
+    applyPanelState();
     switchView('overview');
   </script>
 </body>
