@@ -332,6 +332,18 @@ let panoramaViewer = null;
       this.bindTelemetry();
       this.bindImmersiveControl();
       this.accessToken = this.resolveToken();
+      this.bootstrap();
+    }
+
+    /**
+     * Arranque asíncrono: si no hay token local (query/localStorage/meta),
+     * lo pide al proxy del servidor (/api/mapbox-token). Así el token público
+     * ya no viaja embebido en el HTML.
+     */
+    async bootstrap() {
+      if (!this.accessToken) {
+        this.accessToken = await this.fetchServerToken();
+      }
 
       if (!global.mapboxgl) {
         this.showFatal(
@@ -344,7 +356,8 @@ let panoramaViewer = null;
       if (!this.accessToken) {
         this.showFatal(
           'Falta el token público de Mapbox',
-          'Agrega <code>&lt;meta name="mapbox-access-token" content="pk.eyJ1..."></code> en <code>web/index.html</code> o abre la aplicación con <code>?mapbox_token=pk.eyJ1...</code>. ' +
+          'Define <code>MAPBOX_PUBLIC_TOKEN=pk.eyJ1...</code> en el archivo <code>.env</code> del servidor (lo sirve <code>/api/mapbox-token</code>) ' +
+            'o abre la aplicación con <code>?mapbox_token=pk.eyJ1...</code>. ' +
             'Genera un token público gratuito en <a href="https://account.mapbox.com/access-tokens/" target="_blank" rel="noopener noreferrer">account.mapbox.com/access-tokens</a>.'
         );
         return;
@@ -366,6 +379,30 @@ let panoramaViewer = null;
       }
 
       this.initMap();
+    }
+
+    /**
+     * Pide el token público al proxy del servidor con un timeout corto. Un
+     * fallo (despliegue estático, red) se degrada sin romper la app: el mapa
+     * mostrará el aviso de token ausente.
+     */
+    async fetchServerToken() {
+      try {
+        const controller = new global.AbortController();
+        const timer = global.setTimeout(() => controller.abort(), 3000);
+        const response = await global.fetch('/api/mapbox-token', {
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        global.clearTimeout(timer);
+        if (!response.ok) return null;
+
+        const data = await response.json();
+        const token = data && typeof data.token === 'string' ? data.token.trim() : '';
+        return isUsablePublicToken(token) ? token : null;
+      } catch (err) {
+        return null;
+      }
     }
 
     // -------------------------------------------------------------------------

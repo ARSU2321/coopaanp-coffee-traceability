@@ -8,11 +8,13 @@
  * - Preflight del estado de teselas satelitales Mapbox (/api/mapbox-satellite-status)
  * - Headers de seguridad (CSP, X-Content-Type-Options, X-Frame-Options)
  *
- * Variables de entorno:
+ * Variables de entorno (archivo .env en la raíz del proyecto o shell):
  *   PORT           Puerto HTTP (default 3000)
  *   DATABASE_URL   postgresql://usuario:clave@host:5432/coopaanp
  *   PGSSL          "true" | "require" para exigir TLS
- *   DEEPSEEK_API_KEY  Clave del chatbot (opcional)
+ *   DEEPSEEK_API_KEY  Clave del chatbot (opcional; en el cliente se escribe a mano)
+ *   MAPBOX_PUBLIC_TOKEN     Token público pk. servido vía /api/mapbox-token
+ *   MAPBOX_ALLOWED_ORIGINS  Orígenes separados por coma permitidos para el endpoint ("*" = todos)
  */
 
 const http = require('http');
@@ -20,8 +22,51 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = process.env.PORT || 3000;
 const WEB_DIR = path.join(__dirname, 'web');
+
+/**
+ * Carga .env (raíz del proyecto) sin dependencias externas. No sobreescribe
+ * variables ya definidas en el entorno real: allí siempre tiene prioridad.
+ */
+function loadDotEnv() {
+  try {
+    const envPath = path.join(__dirname, '.env');
+    if (!fs.existsSync(envPath)) return 0;
+
+    const raw = fs.readFileSync(envPath, 'utf8');
+    let count = 0;
+
+    raw.split(/\r?\n/).forEach((line) => {
+      const clean = line.trim();
+      if (!clean || clean.startsWith('#')) return;
+      const eq = clean.indexOf('=');
+      if (eq <= 0) return;
+
+      const key = clean.slice(0, eq).trim();
+      let value = clean.slice(eq + 1).trim();
+      if (
+        (value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
+        (value.startsWith("'") && value.endsWith("'") && value.length >= 2)
+      ) {
+        value = value.slice(1, -1);
+      }
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) return;
+
+      if (process.env[key] === undefined || process.env[key] === '') {
+        process.env[key] = value;
+        count += 1;
+      }
+    });
+
+    return count;
+  } catch (err) {
+    console.warn('[COOPAANP] No se pudo leer .env:', err.message);
+    return 0;
+  }
+}
+
+const loadedEnvVars = loadDotEnv();
+const PORT = process.env.PORT || 3000;
 
 // Driver pg: se carga de forma tolerante para que la SPA siga funcionando
 // aunque todavía no se haya ejecutado `npm install`.
@@ -183,14 +228,83 @@ async function handleParcelasGeojson(res) {
 
 let satelliteStatusCache = { at: 0, available: null, status: null };
 
+function isValidPublicMapboxToken(token) {
+  return typeof token === 'string' && /^pk\.[A-Za-z0-9._-]{20,}$/.test(token.trim());
+}
+
+/**
+ * Fuente única del token público: MAPBOX_PUBLIC_TOKEN (.env / entorno).
+ * El escaneo del meta tag de index.html queda como respaldo para despliegues
+ * estáticos antiguos; el placeholder TU_TOKEN_AQUI ya no es válido.
+ */
 function getMapboxPublicToken() {
+  const fromEnv = process.env.MAPBOX_PUBLIC_TOKEN || '';
+  if (isValidPublicMapboxToken(fromEnv)) return fromEnv.trim();
+
   try {
     const html = fs.readFileSync(path.join(WEB_DIR, 'index.html'), 'utf8');
     const match = html.match(/<meta\s+name="mapbox-access-token"\s+content="([^"]+)"/i);
-    return match ? match[1].trim() : null;
+    const fromMeta = match ? match[1].trim() : '';
+    return isValidPublicMapboxToken(fromMeta) ? fromMeta : null;
   } catch (err) {
     return null;
   }
+}
+
+function getAllowedMapboxOrigins() {
+  const raw = String(process.env.MAPBOX_ALLOWED_ORIGINS || '').trim();
+  if (raw === '*') return ['*'];
+  const explicit = raw
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  if (explicit.length) return explicit;
+  // Deriva localhost:PORT SYN si no se configuró nada (desarrollo).
+  return ['http://localhost:' + PORT, 'http://127.0.0.1:' + PORT];
+}
+
+/**
+ * Servidor el token público (pk.) al navegador desde aquí en lugar de que
+ * vaya embebido en el HTML. El token pk. sigue siendo público por diseño de
+ * Mapbox: la protección real es la restricción de URLs/origenes del token
+ * configurada en account.mapbox.com.
+ */
+function handleMapboxToken(req, res) {
+  const token = getMapboxPublicToken();
+  const originHeader = req.headers.origin || '';
+
+  if (!token) {
+    sendJson(res, 404, {
+      error: 'Token de Mapbox no configurado en el servidor',
+      hint: 'Define MAPBOX_PUBLIC_TOKEN=pk.eyJ1... en .env o en las variables de entorno.'
+    });
+    return;
+  }
+
+  const originAllowed = originHeader === '' || getAllowedMapboxOrigins().includes(originHeader)
+    ? true
+    : getAllowedMapboxOrigins().includes('*');
+
+  if (!originAllowed) {
+    console.warn('[COOPAANP] /api/mapbox-token bloqueado para Origin:', originHeader);
+    sendJson(res, 403, { error: 'Origin no permitido para el endpoint del token' });
+    return;
+  }
+
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex',
+    'Content-Length': 0
+  };
+  if (originHeader) headers['Access-Control-Allow-Origin'] = originHeader;
+
+  const body = JSON.stringify({ token, source: 'server-env' });
+  headers['Content-Length'] = Buffer.byteLength(body);
+  res.writeHead(200, headers);
+  res.end(body);
 }
 
 function sendSatelliteStatus(res, payload) {
@@ -260,6 +374,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Entrega segura del token público de Mapbox desde .env (no va en el HTML).
+  if (req.method === 'GET' && safeUrl === '/api/mapbox-token') {
+    handleMapboxToken(req, res);
+    return;
+  }
+
   // Proxy del chatbot DeepSeek (evita CORS en el navegador)
   if (req.method === 'POST' && safeUrl === '/api/chat') {
     let body = '';
@@ -267,7 +387,9 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const payload = JSON.parse(body);
-        const apiKey = payload.apiKey || process.env.DEEPSEEK_API_KEY;
+        // La clave del servidor (.env) tiene prioridad: así la key del propio
+        // DeepSeek nunca depende de que el usuario la pegue en la UI.
+        const apiKey = process.env.DEEPSEEK_API_KEY || payload.apiKey;
         if (!apiKey) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'Falta la API Key de DeepSeek.' }));
@@ -362,6 +484,14 @@ server.listen(PORT, () => {
   console.log('☕ Plataforma Inmersiva COOPAANP iniciada con éxito.');
   console.log(`🌐 Acceso local: http://localhost:${PORT}`);
   console.log('🗺️  Gemelo Digital 3D Mapbox GL JS + parcelas PostGIS.');
+  if (loadedEnvVars > 0) {
+    console.log(`⚙️  Variables .env cargadas: ${loadedEnvVars}`);
+  } else {
+    console.warn('⚠️  No se encontró .env: usa variables de entorno o crea un archivo .env (ver README).');
+  }
+  if (process.env.MAPBOX_PUBLIC_TOKEN) {
+    console.log('🔐 Token Mapbox servido vía /api/mapbox-token (no embebido en el HTML).');
+  }
   if (!process.env.DATABASE_URL) {
     console.warn('⚠️  DATABASE_URL no configurada: /api/parcelas-geojson responderá 503.');
   }

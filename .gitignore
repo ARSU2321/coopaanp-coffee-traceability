@@ -81,6 +81,9 @@ desktop.ini
 *.dump
 *.sql.gz
 
+# Duplicado local de web/img/360 (el docroot servido es web/)
+/img/360/
+
 # Archivos de log
 *.log
 logs/

@@ -54,28 +54,27 @@ Abre tu navegador en:
 ### Configurar Mapbox y PostgreSQL/PostGIS
 
 1. **Token público de Mapbox** (empieza por `pk.`, nunca uses un token `sk.`):
-   - Genera uno en [account.mapbox.com/access-tokens](https://account.mapbox.com/access-tokens/).
-   - Edita `web/index.html` y completa:
-     ```html
-     <meta name="mapbox-access-token" content="pk.eyJ1...">
-     ```
-   - Alternativa local: abre `http://localhost:3000/?mapbox_token=pk.eyJ1...`.
+   - Genera uno en [account.mapbox.com/access-tokens](https://account.mapbox.com/access-tokens/) y **restringe las URLs permitidas** del token a tu dominio en el Dashboard de Mapbox.
+   - Copia `.env.example` a `.env` y complétalo: el token **NO va en el HTML**; el servidor lo entrega vía `GET /api/mapbox-token` (con filtro de orígenes vía `MAPBOX_ALLOWED_ORIGINS`).
+   - Alternativa local sin servidor: abre `http://localhost:3000/?mapbox_token=pk.eyJ1...` (el token queda en `localStorage`).
    - Sin token, el mapa muestra un aviso glassmorphism explicativo en lugar de fallar.
 
-2. **Crear la base y cargar el esquema** (PostgreSQL 15+ con PostGIS):
+2. **Secretos en `.env`** (no commit): `DATABASE_URL`, `PGSSL`, `DEEPSEEK_API_KEY`, `MAPBOX_PUBLIC_TOKEN`, `MAPBOX_ALLOWED_ORIGINS`. `server.js` los carga automáticamente (parser propio, sin `dotenv`); ver modelo en `.env.example`.
+
+3. **Crear la base y cargar el esquema** (PostgreSQL 15+ con PostGIS):
    ```bash
    createdb -U postgres coopaanp
    psql -U postgres -d coopaanp -f database/schema.sql
    ```
    El esquema instala PostGIS, `pgcrypto` y `uuid-ossp`. Si tu instalación no incluye PostGIS, instala el bundle oficial para tu versión de PostgreSQL antes de cargarlo.
 
-3. **(Opcional) Datos de demostración** para probar el mapa sin esperar la carga real:
+4. **(Opcional) Datos de demostración** para probar el mapa sin esperar la carga real:
    ```bash
    psql -U postgres -d coopaanp -f database/seed_demo.sql
    ```
    Inserta una organización, un productor y dos parcelas georreferenciadas alrededor de Pacaipampa. Es idempotente y está pensado solo para desarrollo.
 
-4. **Crear el rol web y aplicar RLS** (recomendado para producción):
+5. **Crear el rol web y aplicar RLS** (recomendado para producción):
    ```sql
    CREATE ROLE coopaanp_web LOGIN PASSWORD 'CAMBIA_ESTA_CLAVE';
    ```
@@ -84,7 +83,7 @@ Abre tu navegador en:
    ```
    El script concede solo las columnas que necesita el endpoint y crea políticas de lectura para `producers` y `farm_plots`. Esto es importante: `producers` tiene RLS activo y, sin una política de `SELECT`, el `INNER JOIN` del endpoint devuelve **0 parcelas**.
 
-5. **Conectar el servidor** con el rol web:
+6. **Conectar el servidor** con el rol web:
    ```powershell
    $env:DATABASE_URL = "postgresql://coopaanp_web:CAMBIA_ESTA_CLAVE@localhost:5432/coopaanp"
    $env:PGSSL = "true"   # solo si el proveedor exige TLS
@@ -92,7 +91,7 @@ Abre tu navegador en:
    ```
    Para una prueba rápida puedes usar el propietario (`postgres`), que omite RLS por diseño; no lo uses en producción.
 
-6. **Verificar el endpoint**:
+7. **Verificar el endpoint**:
    ```powershell
    curl.exe -i http://localhost:3000/api/parcelas-geojson
    ```
