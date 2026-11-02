@@ -61,20 +61,22 @@ Abre tu navegador en:
 
 2. **Secretos en `.env`** (no commit): `DATABASE_URL`, `PGSSL`, `DEEPSEEK_API_KEY`, `MAPBOX_PUBLIC_TOKEN`, `MAPBOX_ALLOWED_ORIGINS`. `server.js` los carga automáticamente (parser propio, sin `dotenv`); ver modelo en `.env.example`.
 
-3. **Crear la base y cargar el esquema** (PostgreSQL 15+ con PostGIS):
+3. **PWA / Service Worker** (`web/sw.js`): precachea assets propios y librerías CDN versionadas; images/panoramas 360° se cachean al primer uso (`cache-first`); `/api/parcelas-geojson` usa `stale-while-revalidate` (respuesta instantánea + refresco). Las teselas, estilos y sprites de Mapbox **nunca** se cachean (ToS de Mapbox); el alivio del 429 lo aporta el preflight del servidor. Para forzar una nueva versión incrementa `CACHE_VERSION` en `sw.js`.
+
+4. **Crear la base y cargar el esquema** (PostgreSQL 15+ con PostGIS):
    ```bash
    createdb -U postgres coopaanp
    psql -U postgres -d coopaanp -f database/schema.sql
    ```
    El esquema instala PostGIS, `pgcrypto` y `uuid-ossp`. Si tu instalación no incluye PostGIS, instala el bundle oficial para tu versión de PostgreSQL antes de cargarlo.
 
-4. **(Opcional) Datos de demostración** para probar el mapa sin esperar la carga real:
+5. **(Opcional) Datos de demostración** para probar el mapa sin esperar la carga real:
    ```bash
    psql -U postgres -d coopaanp -f database/seed_demo.sql
    ```
    Inserta una organización, un productor y dos parcelas georreferenciadas alrededor de Pacaipampa. Es idempotente y está pensado solo para desarrollo.
 
-5. **Crear el rol web y aplicar RLS** (recomendado para producción):
+6. **Crear el rol web y aplicar RLS** (recomendado para producción):
    ```sql
    CREATE ROLE coopaanp_web LOGIN PASSWORD 'CAMBIA_ESTA_CLAVE';
    ```
@@ -83,7 +85,7 @@ Abre tu navegador en:
    ```
    El script concede solo las columnas que necesita el endpoint y crea políticas de lectura para `producers` y `farm_plots`. Esto es importante: `producers` tiene RLS activo y, sin una política de `SELECT`, el `INNER JOIN` del endpoint devuelve **0 parcelas**.
 
-6. **Conectar el servidor** con el rol web:
+7. **Conectar el servidor** con el rol web:
    ```powershell
    $env:DATABASE_URL = "postgresql://coopaanp_web:CAMBIA_ESTA_CLAVE@localhost:5432/coopaanp"
    $env:PGSSL = "true"   # solo si el proveedor exige TLS
@@ -91,7 +93,7 @@ Abre tu navegador en:
    ```
    Para una prueba rápida puedes usar el propietario (`postgres`), que omite RLS por diseño; no lo uses en producción.
 
-7. **Verificar el endpoint**:
+8. **Verificar el endpoint**:
    ```powershell
    curl.exe -i http://localhost:3000/api/parcelas-geojson
    ```

@@ -1,0 +1,27 @@
+{
+  "name": "COOPAANP · Gemelo Digital del Café",
+  "short_name": "COOPAANP",
+  "description": "WebGIS 3D y trazabilidad del café de especialidad de la Cooperativa COOPAANP (Pacaipampa, Piura). APEC CTI 207 2023A / GS1 Perú.",
+  "lang": "es",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060c08",
+  "theme_color": "#06251a",
+  "icons": [
+    {
+      "src": "/img/coopaanp-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/coopaanp-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

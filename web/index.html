@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>COOPAANP | Gemelo Digital 3D, LMS, Fintech & Trazabilidad GS1</title>
+  <meta name="theme-color" content="#06251a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="img/coopaanp-icon.svg">
 
   <!--
     Token público de Mapbox (empieza por pk.). No uses tokens secretos (sk.).
@@ -310,6 +313,20 @@
 
   <!-- Lógica de Control de Vistas y Enrutamiento UI -->
   <script>
+    // Registro del Service Worker (PWA): contexto seguro obligatorio.
+    if ('serviceWorker' in navigator) {
+      const isSecureContext = location.hostname === 'localhost' ||
+        location.hostname === '127.0.0.1' ||
+        location.protocol === 'https:';
+      if (isSecureContext) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch((err) => {
+            console.warn('[COOPAANP PWA] No se pudo registrar el service worker:', err && err.message);
+          });
+        });
+      }
+    }
+
     // Inicializar el motor cartográfico 3D (Mapbox GL JS + PostGIS)
     window.mapa3D = new CoopaanpMap('map-container', {
       center: [-79.7194, -4.9518],
