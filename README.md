@@ -55,6 +55,27 @@ Ejecuta `npm test` para las pruebas incluidas. Para un uso público real se
 necesitan autenticación, protección de servicios, datos verificados y una
 revisión independiente de seguridad y cumplimiento.
 
+### Compartir la demostración con Render
+
+El archivo `render.yaml` configura un servicio Node para la demostración. GitHub
+Pages por sí solo no ejecuta el servidor ni sus API.
+
+1. Inicia sesión en [Render](https://dashboard.render.com/) y conecta la cuenta
+   de GitHub que tenga acceso a este repositorio (puede permanecer privado).
+2. Crea un **Blueprint** desde el repositorio y la rama `main`.
+3. Cuando Render solicite `MAPBOX_PUBLIC_TOKEN`, introduce un token público
+   `pk.`; no lo subas a Git ni uses un token secreto `sk.`.
+4. Finalizado el despliegue, comparte la URL HTTPS `*.onrender.com` que Render
+   proporcione. Restringe el token en Mapbox a esa URL y a tus dominios locales
+   de desarrollo. Si configuras `MAPBOX_ALLOWED_ORIGINS`, incluye la URL HTTPS
+   de Render sin barra final.
+
+Sin `DATABASE_URL` el mapa no cargará parcelas de PostGIS. Sin el servicio ML,
+se usa la heurística local. El plan gratuito puede suspenderse por inactividad;
+la primera visita posterior puede tardar en responder. No configures una clave
+de DeepSeek compartida en una demo pública: el proxy no tiene autenticación ni
+limitación de uso. Esta configuración es solo para demostración.
+
 ### Prerrequisitos
 - **Node.js** v18+ (instalado en el sistema)
 - Navegador web moderno (Chrome, Edge, Firefox, Safari)
