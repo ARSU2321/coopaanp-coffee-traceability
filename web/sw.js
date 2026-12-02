@@ -3,8 +3,9 @@
  * Service Worker PWA - COOPAANP
  * ============================================================================
  * Estrategias:
- *   - Core (HTML, CSS, JS de la app y librerías CDN versionadas): precache al
- *     instalar y servido cache-first con refresco silencioso en segundo plano.
+ *   - Core (HTML, CSS y JS de la app): precache al instalar y servido
+ *     cache-first con refresco silencioso en segundo plano. Las librerías CDN
+ *     son opcionales para que un fallo externo no impida la instalación.
  *   - Imágenes y panoramas 360° (alto peso): runtime cache-first en la primera
  *     petición, para acelerar recargas sin inflar el precache inicial.
  *   - /api/parcelas-geojson: stale-while-revalidate (respuesta instantánea de
@@ -15,7 +16,7 @@
  * ============================================================================
  */
 
-const CACHE_VERSION = 'coopaanp-v1.1';
+const CACHE_VERSION = 'coopaanp-v1.2';
 const CORE_CACHE = CACHE_VERSION + '-core';
 const IMG_CACHE = CACHE_VERSION + '-img';
 const API_CACHE = CACHE_VERSION + '-api';
@@ -35,6 +36,10 @@ const CORE_ASSETS = [
   '/js/traceability.js',
   '/js/photos.js',
   '/js/mapa-3d.js',
+  '/js/agro-ai.js'
+];
+
+const OPTIONAL_ASSETS = [
   // Librerías externas fijadas a versión (safe: URLs inmutables)
   'https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js',
   'https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css',
@@ -63,7 +68,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CORE_CACHE)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(async (cache) => {
+        await cache.addAll(CORE_ASSETS);
+        // Un CDN inaccesible no debe impedir la instalación de la aplicación.
+        await Promise.allSettled(OPTIONAL_ASSETS.map((asset) => cache.add(asset)));
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -75,7 +84,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => !key.startsWith(CACHE_VERSION))
+            .filter((key) => key.startsWith('coopaanp-') && !key.startsWith(CACHE_VERSION + '-'))
             .map((key) => caches.delete(key))
         )
       )

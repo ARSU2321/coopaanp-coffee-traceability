@@ -33,6 +33,28 @@ La plataforma digital de **COOPAANP** integra tecnologías 4.0 para transformar 
 
 ## 🛠️ 2. Guía de Ejecución Rápida
 
+> **Demostración, no producción.** Los usuarios del LMS, la telemetría, las
+> predicciones agronómicas y los cálculos financieros son ejemplos; no deben
+> usarse para decisiones reales ni como evidencia de certificación o cumplimiento.
+> El LMS no proporciona autenticación segura para un despliegue público.
+
+### Prueba sin configuración adicional
+
+Con Node.js 18 o superior, ejecuta `npm install` y después `npm start`.
+Abre <http://localhost:3000> y explora los módulos. En pantallas pequeñas,
+elige un módulo para abrir su contenido y usa **Módulos** para volver al menú.
+
+- Sin token de Mapbox, los módulos siguen disponibles, pero el mapa 3D no se muestra.
+- Sin PostgreSQL/PostGIS no se cargan parcelas desde la base de datos; las
+  fichas demostrativas locales siguen disponibles.
+- Sin DeepSeek se utiliza el asistente local. Sin el servicio Python, las
+  predicciones agronómicas usan una heurística integrada en Node.js.
+- Algunas bibliotecas y funciones visuales requieren conexión a internet.
+
+Ejecuta `npm test` para las pruebas incluidas. Para un uso público real se
+necesitan autenticación, protección de servicios, datos verificados y una
+revisión independiente de seguridad y cumplimiento.
+
 ### Prerrequisitos
 - **Node.js** v18+ (instalado en el sistema)
 - Navegador web moderno (Chrome, Edge, Firefox, Safari)

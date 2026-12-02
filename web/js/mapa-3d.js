@@ -355,8 +355,8 @@ let panoramaViewer = null;
 
       if (!this.accessToken) {
         this.showFatal(
-          'Falta el token público de Mapbox',
-          'Define <code>MAPBOX_PUBLIC_TOKEN=pk.eyJ1...</code> en el archivo <code>.env</code> del servidor (lo sirve <code>/api/mapbox-token</code>) ' +
+          'Modo demostración · mapa 3D no configurado',
+          'Puedes explorar los módulos de la plataforma sin el mapa. Para activar el gemelo digital, define <code>MAPBOX_PUBLIC_TOKEN=pk.eyJ1...</code> en el archivo <code>.env</code> ' +
             'o abre la aplicación con <code>?mapbox_token=pk.eyJ1...</code>. ' +
             'Genera un token público gratuito en <a href="https://account.mapbox.com/access-tokens/" target="_blank" rel="noopener noreferrer">account.mapbox.com/access-tokens</a>.'
         );

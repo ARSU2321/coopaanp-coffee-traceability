@@ -45,6 +45,7 @@
         <h1 id="txt-title">COOPAANP | Terroir & Gemelo Digital 3D</h1>
         <p id="txt-subtitle">Pacaipampa & Shilcaya • 85 ha Orgánicas • WebGIS PostGIS, Sierra Piurana</p>
       </div>
+      <span class="badge-pill" title="Datos y funciones de demostración">DEMO</span>
       <span class="badge-pill" id="badge-altitude">2,150 m.s.n.m.</span>
       <span class="badge-pill" style="border-color:#38bdf8; color:#38bdf8; background:rgba(56,189,248,0.15);" id="txt-eudr-badge">EUDR Cero Deforestación</span>
     </div>
@@ -108,33 +109,33 @@
       <div class="sidebar-title">Módulos de la Plataforma</div>
       <button class="panel-collapse-btn" onclick="togglePanel('left')" title="Ocultar módulos (Colapsar)" aria-label="Colapsar panel de módulos">‹</button>
     </div>
-    <div class="nav-item active" onclick="switchView('overview')" id="nav-overview">
+    <button type="button" class="nav-item active" onclick="switchView('overview')" id="nav-overview" aria-current="page">
       <span class="nav-icon">🏔️</span> <span>Páramo & Terroir 3D</span>
-    </div>
-    <div class="nav-item" onclick="switchView('parcels')" id="nav-parcels">
+    </button>
+    <button type="button" class="nav-item" onclick="switchView('parcels')" id="nav-parcels">
       <span class="nav-icon">🌱</span> <span>Parcelas & Cultivos</span>
-    </div>
-    <div class="nav-item" onclick="switchView('gallery')" id="nav-gallery">
+    </button>
+    <button type="button" class="nav-item" onclick="switchView('gallery')" id="nav-gallery">
       <span class="nav-icon">📷</span> <span>Fototeca de Campo (19)</span>
-    </div>
-    <div class="nav-item" onclick="switchView('telemetry')" id="nav-telemetry">
-      <span class="nav-icon">📡</span> <span>Telemetría IoT en Vivo</span>
-    </div>
-    <div class="nav-item" onclick="switchView('cupping')" id="nav-cupping">
+    </button>
+    <button type="button" class="nav-item" onclick="switchView('telemetry')" id="nav-telemetry">
+      <span class="nav-icon">📡</span> <span>Telemetría IoT simulada</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchView('cupping')" id="nav-cupping">
       <span class="nav-icon">🏆</span> <span>Cata SCA & IA Scoring</span>
-    </div>
-    <div class="nav-item" onclick="switchView('lms')" id="nav-lms">
+    </button>
+    <button type="button" class="nav-item" onclick="switchView('lms')" id="nav-lms">
       <span class="nav-icon">🎓</span> <span>LMS Capacitación</span>
-    </div>
-    <div class="nav-item" onclick="switchView('fintech')" id="nav-fintech">
+    </button>
+    <button type="button" class="nav-item" onclick="switchView('fintech')" id="nav-fintech">
       <span class="nav-icon">💰</span> <span>Fintech Cosecha Segura</span>
-    </div>
-    <div class="nav-item" onclick="switchView('gs1')" id="nav-gs1">
+    </button>
+    <button type="button" class="nav-item" onclick="switchView('gs1')" id="nav-gs1">
       <span class="nav-icon">🔗</span> <span>GS1 2D Trace Completa</span>
-    </div>
-    <div class="nav-item" onclick="toggleChatbot()" id="nav-chat">
+    </button>
+    <button type="button" class="nav-item" onclick="toggleChatbot()" id="nav-chat">
       <span class="nav-icon">🤖</span> <span>Apu Páramo AI (Chat)</span>
-    </div>
+    </button>
   </nav>
 
   <!-- Pestañas flotantes para reabrir paneles cuando están colapsados -->
@@ -309,6 +310,7 @@
   <script src="js/chatbot.js"></script>
   <script src="js/traceability.js"></script>
   <script src="js/photos.js"></script>
+  <script src="js/agro-ai.js"></script>
   <script src="js/mapa-3d.js"></script>
 
   <!-- Lógica de Control de Vistas y Enrutamiento UI -->
@@ -470,9 +472,22 @@
 
     function switchView(viewId) {
       currentView = viewId;
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      // En móvil la navegación y el detalle comparten espacio: al elegir un
+      // módulo se muestra su contenido en lugar de dejarlo oculto.
+      if (isCompactViewport()) {
+        panelState.left = true;
+        panelState.right = false;
+        applyPanelState();
+      }
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('active');
+        el.removeAttribute('aria-current');
+      });
       const activeNav = document.getElementById(`nav-${viewId}`);
-      if (activeNav) activeNav.classList.add('active');
+      if (activeNav) {
+        activeNav.classList.add('active');
+        activeNav.setAttribute('aria-current', 'page');
+      }
 
       const panel = document.getElementById('detail-panel');
       const token = ++viewRenderToken;
@@ -578,6 +593,8 @@
                 <span>Coords: ${p.coords.latStr}, ${p.coords.lngStr}</span>
                 <span style="color:#38bdf8; font-weight:bold;">Ver ficha →</span>
               </div>
+
+              <div id="agro-risk-slot-${p.id}" class="agro-risk-slot" aria-live="polite"></div>
             </div>
           `;
         });
@@ -589,6 +606,7 @@
               <span>Comunidad Campesina de Shilcaya & Pacaipampa</span>
             </div>
             <div class="card-header-actions">
+              <span class="badge-pill ai-status-chip" style="border-color:#a855f7aa; color:#c4b5fd;" title="Motor predictivo agronómico (FASE 1.1)">🧠 <span id="agro-ia-chip-label">IA…</span></span>
               <span class="badge-pill" style="border-color:#10b981; color:#10b981;">6 Zonas Mapeadas</span>
               <button class="panel-collapse-btn" onclick="togglePanel('right')" title="Ocultar panel (Colapsar)" aria-label="Colapsar panel">›</button>
             </div>
@@ -598,6 +616,9 @@
           </p>
           ${parcelsHtml}
         `;
+
+        // FASE 1.1: predicción de riesgos agronómicos (XGBoost / heurística)
+        if (window.fetchAgroPredictions) window.fetchAgroPredictions();
       } else if (currentView === 'gallery') {
         // Vista de Fototeca & Evidencias Reales de Campo (Carpeta /img/)
         let photosHtml = '';

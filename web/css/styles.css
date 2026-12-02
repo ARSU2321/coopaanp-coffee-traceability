@@ -45,8 +45,9 @@ body {
   z-index: 1;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.14), transparent 55%),
-    linear-gradient(180deg, #06110c 0%, #050907 100%);
+    linear-gradient(180deg, rgba(3, 18, 12, 0.38), rgba(3, 14, 9, 0.64)),
+    url('../img/360/cosecha-360.jpg') center center / cover no-repeat,
+    #06110c;
 }
 
 #map-container .mapboxgl-canvas {
@@ -211,6 +212,10 @@ header {
 .nav-item {
   display: flex;
   align-items: center;
+  width: 100%;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
   gap: 10px;
   padding: 9px 12px;
   border-radius: 9px;
@@ -221,9 +226,14 @@ header {
   border: 1px solid transparent;
 }
 
+.nav-item:focus-visible {
+  outline: 2px solid #a7f3d0;
+  outline-offset: 2px;
+}
+
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(255, 255, 255, 0.04));
+  border-color: rgba(110, 231, 183, 0.24);
 }
 
 .nav-item.active {
@@ -1688,6 +1698,70 @@ body.panel-left-collapsed #map-container .mapboxgl-ctrl-top-left {
 /* Marcadores POI ocultos por módulo (sin destruirlos) */
 .map-poi.is-hidden {
   display: none !important;
+}
+
+/* --- IA Agronómica (FASE 1.1): chips de riesgo por parcela -------------- */
+.agro-risk-slot {
+  margin-top: 8px;
+}
+
+.agro-risk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+}
+
+.agro-risk.is-loading {
+  color: #94a3b8;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+.agro-risk--empty {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.agro-risk__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #cbd5e1;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.agro-risk__chip em {
+  font-style: normal;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.agro-risk__chip--yield em {
+  color: rgba(212, 163, 115, 0.75);
+}
+
+.agro-risk__note {
+  margin: 6px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
+.agro-risk__note em {
+  font-style: normal;
+  color: #63748b;
+}
+
+.ai-status-chip {
+  border-style: dashed;
 }
 
 /* --- Responsive --------------------------------------------------------- */

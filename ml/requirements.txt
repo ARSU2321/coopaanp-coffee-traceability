@@ -1,0 +1,5 @@
+# Dependencias de FASE 1.1 (todas opcionales para demo sin estado de red)
+# El microservicio corre sin instalar nada (stdlib); XGBoost amplía la precisión.
+xgboost==2.1.4
+joblib==1.4.2
+numpy==2.1.3

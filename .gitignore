@@ -48,6 +48,7 @@ wheels/
 .installed.cfg
 *.egg
 .pytest_cache/
+ml/*.joblib
 
 # Archivos de entorno y credenciales sensibles (Seguridad)
 .env
